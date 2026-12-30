@@ -25,10 +25,21 @@ const pruneExpired = () => {
   }
 };
 
-// The code goes out over Resend's HTTP API instead of SMTP: an HTTP call works
+// "RoomBuddy <you@gmail.com>" or a bare address -> { name, email }.
+const parseSender = (value) => {
+  const match = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(value || "");
+  if (match) {
+    return { name: match[1] || "RoomBuddy", email: match[2] };
+  }
+  return { name: "RoomBuddy", email: String(value || "").trim() };
+};
+
+// The code goes out over Brevo's HTTP API instead of SMTP: an HTTP call works
 // on hosts that block outbound SMTP and cannot hang the request forever.
+// Brevo's free plan allows 300 emails/day and needs only a verified sender
+// address, not a domain.
 const sendVerificationEmail = async (email, code) => {
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.BREVO_API_KEY;
   const from = process.env.MAIL_FROM;
 
   if (!apiKey || !from) {
@@ -37,17 +48,18 @@ const sendVerificationEmail = async (email, code) => {
 
   let response;
   try {
-    response = await fetch("https://api.resend.com/emails", {
+    response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        "api-key": apiKey,
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify({
-        from,
-        to: [email],
+        sender: parseSender(from),
+        to: [{ email }],
         subject: "Verify Your Email Address",
-        html: `
+        htmlContent: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Email Verification</h2>
         <p>Please use the following code to verify your email address:</p>
