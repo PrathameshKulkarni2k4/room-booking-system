@@ -81,7 +81,7 @@ const RoomCard = ({ room, onClick }) => (
           <span className="text-sm font-normal text-gray-500">/ month</span>
         </span>
         <span className="flex items-center gap-1 text-sm text-yellow-600">
-          <FaStar /> {room.rating || "New"}
+          <FaStar /> {room.rating ? Number(room.rating).toFixed(1) : "New"}
         </span>
       </div>
     </div>
