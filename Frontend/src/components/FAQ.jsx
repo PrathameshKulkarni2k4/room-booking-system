@@ -43,9 +43,9 @@ const FAQ = () => {
             >
               <h3 className="text-lg font-semibold text-gray-800">{faq.question}</h3>
               {openIndex === index ? (
-                <FaMinus className="text-[#7472E0]" />
+                <FaMinus className="text-primary-500" />
               ) : (
-                <FaPlus className="text-[#7472E0]" />
+                <FaPlus className="text-primary-500" />
               )}
             </button>
             {openIndex === index && (

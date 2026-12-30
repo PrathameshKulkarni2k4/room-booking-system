@@ -139,13 +139,13 @@ const OwnerProfile = () => {
 
   if (!ownerData) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50 text-gray-700">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-canvas text-gray-700">
         {loadError ? (
           <>
             <p>{loadError}</p>
             <button
               onClick={fetchOwnerProfile}
-              className="px-4 py-2 rounded bg-indigo-600 text-white text-sm"
+              className="px-4 py-2 rounded bg-primary-600 text-white text-sm"
             >
               Retry
             </button>
@@ -158,7 +158,7 @@ const OwnerProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-800 py-10 px-4">
+    <div className="min-h-screen bg-canvas font-sans text-gray-800 py-10 px-4">
       <div className="max-w-6xl mx-auto space-y-6 relative">
 
         {/* Top Right Actions: Notifications and Logout */}
@@ -168,7 +168,7 @@ const OwnerProfile = () => {
               setShowNotifications((prev) => !prev);
               setUnreadCount(0);
             }}
-            className="relative p-3 bg-indigo-500 text-white rounded-full shadow-md hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition duration-200"
+            className="relative p-3 bg-primary-500 text-white rounded-full shadow-card hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition duration-200"
             aria-label="Notifications"
           >
             <FaBell className="text-xl" />
@@ -184,7 +184,7 @@ const OwnerProfile = () => {
               <div className="p-4 font-semibold text-gray-700 flex justify-between items-center border-b border-gray-100">
                 <span>Notifications</span>
                 <button
-                  className={`text-xs text-indigo-600 hover:underline ${isClearing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`text-xs text-primary-600 hover:underline ${isClearing ? 'opacity-50 cursor-not-allowed' : ''}`}
                   disabled={isClearing}
                   onClick={async () => {
                     setIsClearing(true);
@@ -208,7 +208,7 @@ const OwnerProfile = () => {
                 notifications.map((note, index) => (
                   <div
                     key={index}
-                    className="p-4 hover:bg-gray-50 cursor-pointer border-b last:border-b-0 border-gray-100"
+                    className="p-4 hover:bg-canvas cursor-pointer border-b last:border-b-0 border-gray-100"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -240,7 +240,7 @@ const OwnerProfile = () => {
 
         {/* Page Header */}
         <div className="mb-10 pt-16">
-          <h2 className="text-4xl font-bold text-indigo-700 mb-2">Owner Profile</h2>
+          <h2 className="text-4xl font-bold text-primary-700 mb-2">Owner Profile</h2>
           <p className="text-gray-600">Manage your property listings and profile information.</p>
         </div>
 
@@ -269,7 +269,7 @@ const OwnerProfile = () => {
                     className="block w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-gray-900"
                   />
                 ) : (
-                  <p className="text-base text-gray-900 px-4 py-2 bg-gray-50 rounded-md border border-gray-200 flex items-center space-x-2">
+                  <p className="text-base text-gray-900 px-4 py-2 bg-canvas rounded-md border border-gray-200 flex items-center space-x-2">
                     <FaUser className="text-gray-500" /> <span>{ownerData.fullName || 'N/A'}</span>
                   </p>
                 )}
@@ -287,7 +287,7 @@ const OwnerProfile = () => {
                     className="block w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-gray-900"
                   />
                 ) : (
-                  <p className="text-base text-gray-900 px-4 py-2 bg-gray-50 rounded-md border border-gray-200 flex items-center space-x-2">
+                  <p className="text-base text-gray-900 px-4 py-2 bg-canvas rounded-md border border-gray-200 flex items-center space-x-2">
                     <FaUser className="text-gray-500" /> <span>{ownerData.username || 'N/A'}</span>
                   </p>
                 )}
@@ -296,7 +296,7 @@ const OwnerProfile = () => {
               {/* Email */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Email</label>
-                <p className="text-base text-gray-900 px-4 py-2 bg-gray-50 rounded-md border border-gray-200 flex items-center space-x-2">
+                <p className="text-base text-gray-900 px-4 py-2 bg-canvas rounded-md border border-gray-200 flex items-center space-x-2">
                   <FaEnvelope className="text-gray-500" /> <span>{ownerData.email || 'N/A'}</span>
                 </p>
               </div>
@@ -313,7 +313,7 @@ const OwnerProfile = () => {
                     className="block w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-gray-900"
                   />
                 ) : (
-                  <p className="text-base text-gray-900 px-4 py-2 bg-gray-50 rounded-md border border-gray-200 flex items-center space-x-2">
+                  <p className="text-base text-gray-900 px-4 py-2 bg-canvas rounded-md border border-gray-200 flex items-center space-x-2">
                     <FaPhoneAlt className="text-gray-500" /> <span>{ownerData.phoneNo || 'N/A'}</span>
                   </p>
                 )}
@@ -349,11 +349,11 @@ const OwnerProfile = () => {
         {/* Properties Section */}
         <div className="mb-6 flex items-center justify-between pt-4">
           <h3 className="text-2xl font-bold text-gray-800 flex items-center space-x-3">
-            <FaHome className="text-indigo-600 text-2xl" /> <span>Listed Properties</span>
+            <FaHome className="text-primary-600 text-2xl" /> <span>Listed Properties</span>
           </h3>
           <Link
             to="/add-room"
-            className="flex items-center space-x-2 bg-indigo-600 text-white px-5 py-2.5 rounded-lg hover:bg-indigo-700 transition duration-200 text-base font-semibold shadow-md"
+            className="flex items-center space-x-2 bg-primary-600 text-white px-5 py-2.5 rounded-lg hover:bg-primary-700 transition duration-200 text-base font-semibold shadow-card"
           >
             <FaPlus className="w-4 h-4" /> <span>Add New Room</span>
           </Link>
@@ -366,9 +366,9 @@ const OwnerProfile = () => {
               <div
                 key={room._id}
                 onClick={() => navigate(`/rooms/${room._id}`)}
-                className="bg-white rounded-xl shadow-md p-6 border border-gray-100 hover:shadow-lg transition duration-200 relative cursor-pointer group"
+                className="bg-white rounded-xl shadow-card p-6 border border-gray-100 hover:shadow-lg transition duration-200 relative cursor-pointer group"
               >
-                <h4 className="text-xl font-semibold text-indigo-700 mb-2 group-hover:text-indigo-800 transition duration-200">{room.name}</h4>
+                <h4 className="text-xl font-semibold text-primary-700 mb-2 group-hover:text-primary-800 transition duration-200">{room.name}</h4>
                 <p className="text-sm text-gray-600 mb-1">
                   <span className="font-medium text-gray-700">Location:</span> {room.address}
                 </p>
@@ -380,7 +380,7 @@ const OwnerProfile = () => {
                   <Link
                     to={`/edit-room/${room._id}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center space-x-2 text-indigo-600 text-sm font-medium hover:underline hover:text-indigo-700 transition duration-200"
+                    className="inline-flex items-center space-x-2 text-primary-600 text-sm font-medium hover:underline hover:text-primary-700 transition duration-200"
                   >
                     <FaEdit /> <span>Edit Details</span>
                   </Link>

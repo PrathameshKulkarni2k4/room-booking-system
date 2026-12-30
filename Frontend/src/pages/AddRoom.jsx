@@ -163,7 +163,7 @@ const AddRoom = () => {
                   className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition ${
                     active
                       ? "border-primary-500 bg-primary-50 text-primary-700"
-                      : "border-gray-300 text-gray-700 hover:bg-gray-50"
+                      : "border-gray-300 text-gray-700 hover:bg-canvas"
                   }`}
                 >
                   <input

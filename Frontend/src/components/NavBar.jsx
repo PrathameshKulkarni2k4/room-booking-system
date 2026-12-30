@@ -1,15 +1,25 @@
 import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { HiMenu, HiX, HiUserCircle } from "react-icons/hi";
-import { useNavigate } from "react-router-dom";
+import Button from "./ui/Button";
+
+const NAV_LINKS = [
+  { to: "/rooms", label: "Find rooms" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
 
 const Navbar = () => {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("usertoken") || !!localStorage.getItem("ownertoken"));
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    !!localStorage.getItem("usertoken") || !!localStorage.getItem("ownertoken")
+  );
 
   useEffect(() => {
     const checkLoginStatus = () => {
-      const token = (localStorage.getItem("usertoken") || localStorage.getItem("ownertoken"));
+      const token =
+        localStorage.getItem("usertoken") || localStorage.getItem("ownertoken");
       setIsLoggedIn(!!token);
     };
 
@@ -33,141 +43,117 @@ const Navbar = () => {
     }
   };
 
-  return (
-    <nav className="backdrop-blur-md bg-white/70 shadow-md sticky top-0 z-50 px-6 py-4">
-      <div className="max-w-7xl mx-auto flex justify-between items-center text-gray-800">
-        <h1
-          className="text-2xl md:text-3xl font-extrabold tracking-wide text-[#7472E0] cursor-pointer"
-          onClick={() => {
-            if (localStorage.getItem("ownertoken")) {
-              navigate("/owner-profile");
-            } else if (localStorage.getItem("usertoken")) {
-              navigate("/rooms");
-            } else {
-              navigate("/");
-            }
-          }}
-        >
-          ROOM<span className="text-yellow-400">BUDDY</span>
-        </h1>
+  const homePath = () => {
+    if (localStorage.getItem("ownertoken")) return "/owner-profile";
+    if (localStorage.getItem("usertoken")) return "/rooms";
+    return "/";
+  };
 
-        {/* Desktop Navigation */}
-        <ul className="hidden md:flex items-center gap-6 text-sm md:text-base font-medium">
-          {isLoggedIn ? (
-            <li>
-              <button
-                onClick={handleProfileNavigation}
-                className="px-5 py-2 rounded-full bg-[#7472E0] text-white hover:brightness-110 shadow-md transition flex items-center gap-2"
-              >
-                <HiUserCircle className="text-xl" /> Profile
-              </button>
+  return (
+    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+        <Link
+          to={homePath()}
+          className="flex items-center gap-2 text-xl font-extrabold tracking-tight"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-500 text-sm font-bold text-white">
+            R
+          </span>
+          <span className="text-gray-900">
+            Room<span className="text-primary-600">Buddy</span>
+          </span>
+        </Link>
+
+        <ul className="hidden items-center gap-6 text-sm font-medium text-gray-700 md:flex">
+          {NAV_LINKS.map((link) => (
+            <li key={link.to}>
+              <Link to={link.to} className="hover:text-primary-600">
+                {link.label}
+              </Link>
             </li>
-          ) : (
-            <>
-              <li>
-                <button
-                  onClick={() => navigate("/contact")}
-                  className="hover:text-[#7472E0] transition"
-                >
-                  Contact Us
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => navigate("/about")}
-                  className="hover:text-[#7472E0] transition"
-                >
-                  About
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => navigate("/user-login")}
-                  className="px-5 py-2 rounded-full bg-[#7472E0] text-white hover:brightness-110 shadow-md transition"
-                >
-                  User LogIn
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => navigate("/owner-login")}
-                  className="px-5 py-2 rounded-full border border-[#7472E0] text-[#7472E0] hover:bg-[#7472E0] hover:text-white transition shadow-md"
-                >
-                  Owner LogIn
-                </button>
-              </li>
-            </>
-          )}
+          ))}
         </ul>
 
-        {/* Mobile Navigation */}
-        <div className="flex items-center md:hidden gap-3">
+        <div className="hidden items-center gap-3 md:flex">
           {isLoggedIn ? (
-            <button
-              onClick={handleProfileNavigation}
-              className="px-5 py-2 rounded-full bg-[#7472E0] text-white hover:brightness-110 shadow-md transition flex items-center gap-2"
-            >
+            <Button size="sm" onClick={handleProfileNavigation}>
               <HiUserCircle className="text-lg" /> Profile
-            </button>
+            </Button>
           ) : (
             <>
-              <button
-                onClick={() => navigate("/user-login")}
-                className="text-[#7472E0] font-semibold text-sm"
+              <Link
+                to="/user-login"
+                className="text-sm font-semibold text-gray-700 hover:text-primary-600"
               >
-                User LogIn
-              </button>
-              <button
-                onClick={() => navigate("/owner-login")}
-                className="text-[#7472E0] font-semibold text-sm border px-3 py-1 rounded-full border-[#7472E0]"
-              >
-                Owner LogIn
-              </button>
-              {/* Only show hamburger when not logged in */}
-              <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-label="Toggle navigation"
-                aria-expanded={menuOpen}
-                className="text-3xl text-[#7472E0] z-50"
-              >
-                {menuOpen ? <HiX /> : <HiMenu />}
-              </button>
+                Log in
+              </Link>
+              <Button as={Link} to="/owner-register" size="sm">
+                List your room
+              </Button>
             </>
           )}
         </div>
-      </div>
 
-      {/* Mobile Menu (Only if not logged in) */}
-      {!isLoggedIn && menuOpen && (
-        <>
-          <div className="fixed top-0 right-0  w-64 bg-white shadow-lg z-40 mt-16 p-6 flex flex-col gap-4 text-sm font-medium text-gray-800">
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                navigate("/contact");
-              }}
-              className="hover:text-[#7472E0] text-left p-2"
-            >
-              Contact Us
-            </button>
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                navigate("/about");
-              }}
-              className="hover:text-[#7472E0] text-left p-2"
-            >
-              About
-            </button>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
+          className="text-2xl text-gray-700 md:hidden"
+        >
+          {menuOpen ? <HiX /> : <HiMenu />}
+        </button>
+      </nav>
+
+      {menuOpen && (
+        <div className="border-t border-gray-100 bg-white px-4 py-4 md:hidden">
+          <ul className="flex flex-col gap-1 text-sm font-medium text-gray-800">
+            {NAV_LINKS.map((link) => (
+              <li key={link.to}>
+                <Link
+                  to={link.to}
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-md px-2 py-2 hover:bg-canvas"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-3 flex flex-col gap-2">
+            {isLoggedIn ? (
+              <Button
+                onClick={() => {
+                  setMenuOpen(false);
+                  handleProfileNavigation();
+                }}
+              >
+                <HiUserCircle className="text-lg" /> Profile
+              </Button>
+            ) : (
+              <>
+                <Button
+                  as={Link}
+                  to="/user-login"
+                  variant="secondary"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Log in
+                </Button>
+                <Button
+                  as={Link}
+                  to="/owner-register"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  List your room
+                </Button>
+              </>
+            )}
           </div>
-          {/* Overlay */}
-          <div
-            className="fixed inset-0 bg-black bg-opacity-30 z-30"
-            onClick={() => setMenuOpen(false)}
-          ></div>
-        </>
+        </div>
       )}
-    </nav>
+    </header>
   );
 };
 

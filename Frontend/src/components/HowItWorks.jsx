@@ -26,10 +26,10 @@ const HowItWorks = () => {
       </h2>
 
       {/* Flow line for desktop */}
-      <div className="hidden md:block absolute top-[170px] left-1/2 transform -translate-x-1/2 w-full max-w-4xl h-1 bg-[#7472E0]/30 z-0" />
+      <div className="hidden md:block absolute top-[170px] left-1/2 transform -translate-x-1/2 w-full max-w-4xl h-1 bg-primary-500/30 z-0" />
 
       {/* Flow line for mobile */}
-      <div className="md:hidden absolute left-1/2 transform -translate-x-1/2 top-[160px] bottom-[160px] w-1 bg-[#7472E0]/30 z-0" />
+      <div className="md:hidden absolute left-1/2 transform -translate-x-1/2 top-[160px] bottom-[160px] w-1 bg-primary-500/30 z-0" />
 
       <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-10 max-w-4xl mx-auto">
         {steps.map((step, index) => (
@@ -37,7 +37,7 @@ const HowItWorks = () => {
             key={index}
             className="relative bg-white shadow-lg rounded-xl text-center px-6 py-10"
           >
-            <div className="mx-auto mb-4 w-12 h-12 flex items-center justify-center rounded-full bg-[#7472E0] text-white shadow-lg">
+            <div className="mx-auto mb-4 w-12 h-12 flex items-center justify-center rounded-full bg-primary-500 text-white shadow-lg">
               {step.icon}
             </div>
             <h3 className="text-lg font-bold text-gray-800">{step.title}</h3>
