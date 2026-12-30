@@ -10,6 +10,7 @@ import {
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { createRateLimiter } from "../middlewares/rateLimit.middleware.js";
 import {
   clearAllNotifications,
   deleteNotification,
@@ -19,8 +20,21 @@ import {
 
 const router = Router();
 
-router.route("/register").post(upload.none(), registerUser);
-router.route("/login").post(loginUser);
+const loginLimiter = createRateLimiter({
+  name: "user-login",
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: "Too many login attempts. Please try again in 15 minutes.",
+});
+
+const registerLimiter = createRateLimiter({
+  name: "user-register",
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+});
+
+router.route("/register").post(registerLimiter, upload.none(), registerUser);
+router.route("/login").post(loginLimiter, loginUser);
 router.route("/refresh").post(refreshAccessToken);
 router.route("/logout").post(verifyJWT, logoutUser);
 

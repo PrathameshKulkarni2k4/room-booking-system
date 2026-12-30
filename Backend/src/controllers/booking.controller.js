@@ -5,10 +5,18 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { sendNotification } from "../utils/notification.service.js";
 import { Notification } from "../models/notification.model.js";
 import { ApiError } from "../utils/ApiError.js";
+import { assertObjectId, isValidObjectId } from "../utils/validate.js";
+
+// Which statuses a booking may move to from its current one.
+const ALLOWED_TRANSITIONS = {
+  pending: ["approved", "rejected"],
+  approved: ["completed", "cancelled"],
+};
 
 const createBooking = asyncHandler(async (req, res) => {
   const { roomId } = req.params;
   const userId = req.user._id;
+  assertObjectId(roomId, "room id");
 
   const room = await Room.findById(roomId).populate("owner");
   if (!room) {
@@ -66,6 +74,7 @@ const createBooking = asyncHandler(async (req, res) => {
 const updateBookingStatus = asyncHandler(async (req, res) => {
   const { bookingId } = req.params;
   const { status, notificationId } = req.body;
+  assertObjectId(bookingId, "booking id");
 
   const allowed = ["approved", "rejected", "completed", "cancelled"];
   if (!allowed.includes(status)) {
@@ -86,11 +95,23 @@ const updateBookingStatus = asyncHandler(async (req, res) => {
     throw new ApiError(403, "You are not allowed to manage this booking");
   }
 
+  const nextStatuses = ALLOWED_TRANSITIONS[booking.status] || [];
+  if (!nextStatuses.includes(status)) {
+    throw new ApiError(
+      409,
+      `A booking that is ${booking.status} cannot be marked ${status}`
+    );
+  }
+
   booking.status = status;
   await booking.save();
 
-  if (notificationId) {
-    await Notification.findByIdAndUpdate(notificationId, { read: true });
+  if (notificationId && isValidObjectId(notificationId)) {
+    // Only the owner's own notification can be marked read.
+    await Notification.updateOne(
+      { _id: notificationId, receiver: req.user._id },
+      { read: true }
+    );
   }
 
   if (status === "approved") {
@@ -103,7 +124,15 @@ const updateBookingStatus = asyncHandler(async (req, res) => {
   }
 
   if (status === "rejected" || status === "cancelled") {
-    await Room.findByIdAndUpdate(room._id, { $set: { status: "Available" } });
+    // Release the room only if no other approved booking still holds it.
+    const otherApproved = await Booking.exists({
+      room: room._id,
+      _id: { $ne: booking._id },
+      status: "approved",
+    });
+    if (!otherApproved) {
+      await Room.findByIdAndUpdate(room._id, { $set: { status: "Available" } });
+    }
   }
 
   await sendNotification(req.app.get("io"), {
@@ -144,6 +173,7 @@ const getUserBookedRooms = asyncHandler(async (req, res) => {
 const checkUserBookedRoom = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const roomId = req.params.roomId;
+  assertObjectId(roomId, "room id");
 
   const booking = await Booking.findOne({
     user: userId,
@@ -160,20 +190,28 @@ const checkUserBookedRoom = asyncHandler(async (req, res) => {
 const unbookRoom = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const roomId = req.params.roomId;
+  assertObjectId(roomId, "room id");
 
   const booking = await Booking.findOneAndUpdate(
     { user: userId, room: roomId, status: "approved" },
     { $set: { status: "cancelled" } },
-    { new: true }
+    { new: true, runValidators: true }
   ).populate("room");
 
   if (!booking) {
     throw new ApiError(404, "No approved booking found to cancel");
   }
 
-  await Room.findByIdAndUpdate(booking.room._id, {
-    $set: { status: "Available" },
+  const otherApproved = await Booking.exists({
+    room: roomId,
+    _id: { $ne: booking._id },
+    status: "approved",
   });
+  if (!otherApproved) {
+    await Room.findByIdAndUpdate(booking.room._id, {
+      $set: { status: "Available" },
+    });
+  }
 
   await sendNotification(req.app.get("io"), {
     receiverId: booking.room.owner,

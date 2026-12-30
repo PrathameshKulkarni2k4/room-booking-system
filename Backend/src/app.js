@@ -33,9 +33,21 @@ const allowedOrigins = [
   ...new Set([...configuredOrigins, ...DEFAULT_ALLOWED_ORIGINS]),
 ];
 
+// Vercel preview deployments of the frontend get their own per-branch domain
+// (roombuddy-frontend-<hash>-<team>.vercel.app), so a preview cannot reach the
+// API unless its origin matches this pattern.
+const PREVIEW_ORIGIN_PATTERN =
+  /^https:\/\/roombuddy-frontend-[a-z0-9-]+-prathameshkulkarni2k4s-projects\.vercel\.app$/;
+
 app.use(
   cors({
-    origin: allowedOrigins.length ? allowedOrigins : true,
+    origin: (origin, callback) => {
+      // Requests without an Origin header (curl, same-origin) pass through.
+      if (!origin) return callback(null, true);
+      const ok =
+        allowedOrigins.includes(origin) || PREVIEW_ORIGIN_PATTERN.test(origin);
+      return callback(null, ok);
+    },
     credentials: true,
   })
 );
@@ -53,10 +65,15 @@ app.use(cookieParser()); // Parse cookies
 // Create the HTTP server
 const httpServer = createServer(app);
 
-// Socket.io setup
+// Socket.io setup — same origin rule as the HTTP API, so previews can connect.
+const isAllowedOrigin = (origin) =>
+  !origin ||
+  allowedOrigins.includes(origin) ||
+  PREVIEW_ORIGIN_PATTERN.test(origin);
+
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CORS_ORIGIN, // Allow frontend from this origin
+    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -70,7 +87,6 @@ app.set("io", io);
 import userRouter from "./routes/user.route.js";
 import roomRouter from "./routes/room.route.js";
 import ownerRouter from "./routes/owner.route.js";
-import verificationRouter from "./routes/verification.route.js";
 import bookingRouter from "./routes/booking.route.js";
 import paymentRouter from "./routes/payment.route.js";
 
@@ -78,7 +94,6 @@ import paymentRouter from "./routes/payment.route.js";
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/rooms", roomRouter);
 app.use("/api/v1/owner", ownerRouter);
-app.use("/api/v1/verify", verificationRouter);
 app.use("/api/v1/booking", bookingRouter);
 app.use("/api/v1/payments", paymentRouter);
 
