@@ -217,7 +217,7 @@ const RoomDetails = () => {
           <h3 className="text-xl font-semibold text-[#7472E0] mb-2">Rating</h3>
           <p className="flex items-center text-yellow-500">
             <FaStar className="mr-2" />
-            <span className="text-gray-800">{room.rating} / 5</span>
+            <span className="text-gray-800">{room.rating ? Number(room.rating).toFixed(1) : "0"} / 5</span>
           </p>
         </div>
       </div>
