@@ -15,6 +15,7 @@
     "framer-motion": "^12.4.3",
     "lucide-react": "^0.503.0",
     "nodemailer": "^6.10.1",
+    "prop-types": "^15.8.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.56.1",

@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-gray-900 antialiased;
+  }
+}
+
 ::selection {
   color: rgba(236, 190, 9, 0.886);
 }
