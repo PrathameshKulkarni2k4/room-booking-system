@@ -47,20 +47,44 @@ export const handlePaymentWebhook = asyncHandler(async (req, res) => {
     "payment.captured": "completed",
     "payment.failed": "failed",
   };
-  const paymentStatus = statusMap[event.event] || "pending";
+  const paymentStatus = statusMap[event.event];
 
-  const booking = await Booking.findById(bookingId).populate("user");
+  // Only the two payment events change anything; anything else is a no-op.
+  if (!paymentStatus) {
+    return res.status(200).json({ success: true, ignored: true });
+  }
+
+  const booking = await Booking.findById(bookingId)
+    .populate("user")
+    .populate("room");
   if (!booking) {
     throw new ApiError(404, "Booking not found");
   }
 
-  // Idempotency: replaying the same event must not re-write or re-notify.
-  if (booking.paymentStatus === paymentStatus) {
+  // Idempotency: a replayed event must not re-write or re-notify.
+  if (event.id) {
+    if (booking.lastPaymentEventId === event.id) {
+      return res.status(200).json({ success: true, idempotent: true });
+    }
+  } else if (booking.paymentStatus === paymentStatus) {
     return res.status(200).json({ success: true, idempotent: true });
   }
 
+  // The paid amount must match the room's price.
+  if (typeof entity.amount === "number" && booking.room) {
+    const expected = Math.round(booking.room.price * 100);
+    if (entity.amount !== expected) {
+      return res.status(200).json({ success: false, ignored: true });
+    }
+  }
+
   booking.paymentStatus = paymentStatus;
+  if (event.id) booking.lastPaymentEventId = event.id;
   await booking.save();
+
+  if (!booking.user) {
+    return res.status(200).json({ success: true });
+  }
 
   await sendNotification(req.app.get("io"), {
     receiverId: booking.user._id,

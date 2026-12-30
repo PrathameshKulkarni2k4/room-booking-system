@@ -4,6 +4,12 @@ import { Owner } from "../models/owner.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { Notification } from "../models/notification.model.js";
 import jwt from "jsonwebtoken";
+import { isEmailVerified } from "./verification.controller.js";
+import {
+  accessCookieOptions,
+  clearCookieOptions,
+  refreshCookieOptions,
+} from "../utils/cookieOptions.js";
 
 const generateAccessAndRefreshTokens = async (ownerId) => {
   try {
@@ -23,14 +29,20 @@ const generateAccessAndRefreshTokens = async (ownerId) => {
 const registerOwner = asyncHandler(async (req, res) => {
   const { fullName, email, username, password, phoneNo } = req.body;
 
-  console.log(req.body);
-
   if (
     [fullName, email, username, password, phoneNo].some(
-      (field) => !field || field.trim() === ""
+      (field) => typeof field !== "string" || field.trim() === ""
     )
   ) {
     throw new ApiError(400, "All fields are required");
+  }
+
+  if (password.length < 8) {
+    throw new ApiError(400, "Password must be at least 8 characters long");
+  }
+
+  if (!isEmailVerified(email)) {
+    throw new ApiError(403, "Please verify your email address first");
   }
 
   const existedOwner = await Owner.findOne({
@@ -65,7 +77,14 @@ const registerOwner = asyncHandler(async (req, res) => {
 const loginOwner = asyncHandler(async (req, res) => {
   const { username, email, password } = req.body;
 
-  if (!username && !email) {
+  if (typeof password !== "string" || password === "") {
+    throw new ApiError(400, "password is required");
+  }
+
+  if (
+    (typeof username !== "string" || username === "") &&
+    (typeof email !== "string" || email === "")
+  ) {
     throw new ApiError(400, "Username or email is required");
   }
 
@@ -91,15 +110,10 @@ const loginOwner = asyncHandler(async (req, res) => {
     "-password -refreshToken"
   );
 
-  const options = {
-    httpOnly: true,
-    secure: true,
-  };
-
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, accessCookieOptions())
+    .cookie("refreshToken", refreshToken, refreshCookieOptions())
     .json(
       new ApiResponse(
         200,
@@ -120,15 +134,10 @@ const logoutOwner = asyncHandler(async (req, res) => {
     { new: true }
   );
 
-  const options = {
-    httpOnly: true,
-    secure: true,
-  };
-
   return res
     .status(200)
-    .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
+    .clearCookie("accessToken", clearCookieOptions())
+    .clearCookie("refreshToken", clearCookieOptions())
     .json(new ApiResponse(200, {}, "Owner logged out"));
 });
 
@@ -267,12 +276,10 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     owner._id
   );
 
-  const options = { httpOnly: true, secure: true };
-
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, accessCookieOptions())
+    .cookie("refreshToken", refreshToken, refreshCookieOptions())
     .json(
       new ApiResponse(
         200,

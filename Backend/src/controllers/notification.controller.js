@@ -2,10 +2,12 @@ import { Notification } from "../models/notification.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { assertObjectId } from "../utils/validate.js";
 
 const getNotification = asyncHandler(async (req, res) => {
   const { notificationId } = req.params;
   const receiverId = req.user._id;
+  assertObjectId(notificationId, "notification id");
 
   const notification =
     await Notification.findById(notificationId).populate("booking room");
@@ -27,14 +29,18 @@ const getNotification = asyncHandler(async (req, res) => {
 
 const markRead = asyncHandler(async (req, res) => {
   const { notificationId } = req.params;
+  assertObjectId(notificationId, "notification id");
 
-  const notification = await Notification.findById(notificationId);
+  // Same ownership rule as getNotification and deleteNotification.
+  const notification = await Notification.findOne({
+    _id: notificationId,
+    receiver: req.user._id,
+  });
 
   if (!notification) {
     throw new ApiError(404, "Notification not found");
   }
 
-  // Optional: mark as read
   if (!notification.read) {
     notification.read = true;
     await notification.save();
@@ -48,6 +54,7 @@ const markRead = asyncHandler(async (req, res) => {
 const deleteNotification = asyncHandler(async (req, res) => {
   const { notificationId } = req.params;
   const receiverId = req.user._id;
+  assertObjectId(notificationId, "notification id");
 
   const notification = await Notification.findById(notificationId);
 

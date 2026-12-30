@@ -8,6 +8,7 @@ import {
   deleteFromCloudinary,
   uploadOnCloudinary,
 } from "../utils/cloudinary.js";
+import { assertObjectId } from "../utils/validate.js";
 
 const ALLOWED_FACILITIES = [
   "Wi-Fi",
@@ -67,7 +68,11 @@ const registerRoom = asyncHandler(async (req, res) => {
     }
     coordinates = [geoData[0].longitude, geoData[0].latitude];
   } else if (typeof coordinates === "string") {
-    coordinates = JSON.parse(coordinates);
+    try {
+      coordinates = JSON.parse(coordinates);
+    } catch {
+      throw new ApiError(400, "Coordinates must be a JSON array");
+    }
   }
 
   if (!req.files || req.files.length === 0) {
@@ -184,6 +189,7 @@ const getAvailableRooms = asyncHandler(async (req, res) => {
 
 const getRoomProfile = asyncHandler(async (req, res) => {
   const { roomId } = req.params;
+  assertObjectId(roomId, "room id");
 
   const room = await Room.findById(roomId)
     .populate("owner", "username fullName email phoneNo")
@@ -200,6 +206,7 @@ const getRoomProfile = asyncHandler(async (req, res) => {
 
 const updateRoomDetails = asyncHandler(async (req, res) => {
   const { roomId } = req.params;
+  assertObjectId(roomId, "room id");
   const { price, status, facilities } = req.body;
   const files = req.files;
 
@@ -263,6 +270,7 @@ const updateRoomDetails = asyncHandler(async (req, res) => {
 
 const deleteRoom = asyncHandler(async (req, res) => {
   const { roomId } = req.params;
+  assertObjectId(roomId, "room id");
 
   const room = await Room.findOneAndDelete({
     _id: roomId,
@@ -288,6 +296,7 @@ const deleteRoom = asyncHandler(async (req, res) => {
 
 const addRoomFeedback = asyncHandler(async (req, res) => {
   const { roomId } = req.params;
+  assertObjectId(roomId, "room id");
   const { comment, rating } = req.body;
 
   if (!comment || !comment.trim()) {

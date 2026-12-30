@@ -4,6 +4,12 @@ import { User } from "../models/user.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
 import { Notification } from "../models/notification.model.js";
+import { isEmailVerified } from "./verification.controller.js";
+import {
+  accessCookieOptions,
+  clearCookieOptions,
+  refreshCookieOptions,
+} from "../utils/cookieOptions.js";
 
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -33,16 +39,21 @@ const registerUser = asyncHandler(async (req, res) => {
   // return res
 
   const { fullName, email, username, password, phoneNo } = req.body;
-  console.log("Received body:", req.body);
-  console.log("email : ", email);
-  console.log("fullName : ", fullName);
 
   if (
     [fullName, email, username, password, phoneNo].some(
-      (field) => field?.trim() === ""
+      (field) => typeof field !== "string" || field.trim() === ""
     )
   ) {
-    throw new ApiError(400, "All fiels are required");
+    throw new ApiError(400, "All fields are required");
+  }
+
+  if (password.length < 8) {
+    throw new ApiError(400, "Password must be at least 8 characters long");
+  }
+
+  if (!isEmailVerified(email)) {
+    throw new ApiError(403, "Please verify your email address first");
   }
 
   const existedUser = await User.findOne({
@@ -83,9 +94,15 @@ const loginUser = asyncHandler(async (req, res) => {
   // send cookie
 
   const { username, email, password } = req.body;
-  console.log("Request Body:", req.body.username);
 
-  if (!username && !email) {
+  if (typeof password !== "string" || password === "") {
+    throw new ApiError(400, "password is required");
+  }
+
+  if (
+    (typeof username !== "string" || username === "") &&
+    (typeof email !== "string" || email === "")
+  ) {
     throw new ApiError(400, "username or email is required");
   }
 
@@ -112,15 +129,10 @@ const loginUser = asyncHandler(async (req, res) => {
     "-password -refreshToken"
   );
 
-  const options = {
-    httpOnly: true, // only accessible by server
-    secure: true,
-  };
-
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, accessCookieOptions())
+    .cookie("refreshToken", refreshToken, refreshCookieOptions())
     .json(
       new ApiResponse(
         200,
@@ -147,15 +159,10 @@ const logoutUser = asyncHandler(async (req, res) => {
     }
   );
 
-  const options = {
-    httpOnly: true, // only accessible by server
-    secure: true,
-  };
-
   return res
     .status(200)
-    .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
+    .clearCookie("accessToken", clearCookieOptions())
+    .clearCookie("refreshToken", clearCookieOptions())
     .json(new ApiResponse(200, {}, "User logged out"));
 });
 
@@ -183,6 +190,14 @@ const getUserProfile = asyncHandler(async (req, res) => {
 const changeCurrentPassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword } = req.body;
 
+  if (typeof oldPassword !== "string" || typeof newPassword !== "string") {
+    throw new ApiError(400, "Old and new password are required");
+  }
+
+  if (newPassword.length < 8) {
+    throw new ApiError(400, "Password must be at least 8 characters long");
+  }
+
   const user = await User.findById(req.user?._id);
   const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
 
@@ -191,6 +206,8 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
   }
 
   user.password = newPassword;
+  // Changing the password ends every existing session.
+  user.refreshToken = undefined;
   await user.save({ validateBeforeSave: false });
 
   return res
@@ -307,12 +324,10 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     user._id
   );
 
-  const options = { httpOnly: true, secure: true };
-
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, accessCookieOptions())
+    .cookie("refreshToken", refreshToken, refreshCookieOptions())
     .json(
       new ApiResponse(
         200,

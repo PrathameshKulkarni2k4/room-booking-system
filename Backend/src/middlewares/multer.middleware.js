@@ -1,6 +1,7 @@
 import multer from "multer";
 import crypto from "crypto";
 import path from "path";
+import { ApiError } from "../utils/ApiError.js";
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -27,7 +28,7 @@ export const upload = multer({
   },
   fileFilter: function (req, file, cb) {
     if (!ALLOWED_MIME.includes(file.mimetype)) {
-      return cb(new Error("Only JPEG, PNG or WebP images are allowed"));
+      return cb(new ApiError(400, "Only JPEG, PNG or WebP images are allowed"));
     }
     cb(null, true);
   },

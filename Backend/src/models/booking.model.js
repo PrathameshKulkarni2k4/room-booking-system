@@ -14,7 +14,7 @@ const bookingSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "cancel", "approved", "rejected", "completed"],
+      enum: ["pending", "approved", "rejected", "completed", "cancelled"],
       default: "pending",
       required: [true, "Booking status is a required field."],
     },
@@ -26,6 +26,11 @@ const bookingSchema = new Schema(
       type: String,
       enum: ["pending", "completed", "failed"],
       default: "pending",
+    },
+    // Id of the last Razorpay webhook event applied to this booking, so a
+    // replayed event is ignored instead of re-writing the payment status.
+    lastPaymentEventId: {
+      type: String,
     },
   },
   { timestamps: true }
