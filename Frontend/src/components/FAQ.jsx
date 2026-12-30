@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { FaPlus, FaMinus } from "react-icons/fa";
 
@@ -9,7 +9,7 @@ const faqData = [
   },
   {
     question: "Is there any booking fee?",
-    answer: "Room Finder does not charge any booking fee. However, individual room owners may have their own terms, which will be displayed clearly before you confirm.",
+    answer: "RoomBuddy does not charge any booking fee. However, individual room owners may have their own terms, which will be displayed clearly before you confirm.",
   },
   {
     question: "Can I contact the room owner directly?",
@@ -17,7 +17,7 @@ const faqData = [
   },
   {
     question: "How do I report an issue with a room listing?",
-    answer: "If you find a suspicious or misleading listing, use the 'Report' button on the room details page. Our support team will review it within 24 hours.",
+    answer: "If you find a suspicious or misleading listing, write to us from the Contact Us page with the room name. We review reports within 24 hours.",
   }
 ];
 
@@ -29,14 +29,17 @@ const FAQ = () => {
   };
 
   return (
-    <section className="py-16 px-4 bg-gray-100">
+    <section id="faq" className="py-16 px-4 bg-gray-100">
       <h2 className="text-3xl font-bold text-center text-gray-800 mb-10">Frequently Asked Questions</h2>
       <div className="max-w-2xl mx-auto space-y-4">
         {faqData.map((faq, index) => (
           <div key={index} className="bg-white p-6 rounded-xl shadow-lg">
-            <div
-              className="flex justify-between items-center cursor-pointer"
+            <button
+              type="button"
+              aria-expanded={openIndex === index}
+              aria-controls={`faq-answer-${index}`}
               onClick={() => toggleFAQ(index)}
+              className="w-full flex justify-between items-center cursor-pointer text-left"
             >
               <h3 className="text-lg font-semibold text-gray-800">{faq.question}</h3>
               {openIndex === index ? (
@@ -44,9 +47,10 @@ const FAQ = () => {
               ) : (
                 <FaPlus className="text-[#7472E0]" />
               )}
-            </div>
+            </button>
             {openIndex === index && (
               <motion.p
+                id={`faq-answer-${index}`}
                 className="mt-4 text-gray-600"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}

@@ -1,6 +1,7 @@
 // ✅ FIXED CODE FOR FILTERS IN NEARBY ROOMS
 
-import React, { useState, useEffect } from "react";
+import roomPlaceholder from "../../room.svg";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import {
@@ -203,7 +204,7 @@ const AvailableRooms = () => {
                   className="bg-white shadow rounded-2xl overflow-hidden relative cursor-pointer transition hover:scale-[1.01]"
                   onClick={() => handleRoomClick(room._id)}
                 >
-                  <img src={room.images?.[0] || "/default-room.jpg"} alt={room.name} className="w-full h-48 object-cover" />
+                  <img src={room.images?.[0] || roomPlaceholder} alt={room.name} className="w-full h-48 object-cover" />
                   <div className="p-5">
                     <h3 className="text-lg font-semibold text-gray-800">{room.name}</h3>
                     <div className="flex items-center text-sm text-[#7472E0] mb-2">

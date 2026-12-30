@@ -1,4 +1,3 @@
-import React from "react";
 import { Route, Routes, Link } from "react-router-dom";
 import { ToastContainer, Bounce } from "react-toastify";
 

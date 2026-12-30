@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import {
   FaEdit,
@@ -396,7 +396,7 @@ const OwnerProfile = () => {
           ) : (
             <div className="col-span-full text-center text-gray-500 py-10">
               <FaHome className="mx-auto mb-4 text-gray-300 text-6xl" />
-              <p className="text-lg italic">No rooms listed yet. Click "Add New Room" to get started!</p>
+              <p className="text-lg italic">No rooms listed yet. Click &quot;Add New Room&quot; to get started!</p>
             </div>
           )}
         </div>
