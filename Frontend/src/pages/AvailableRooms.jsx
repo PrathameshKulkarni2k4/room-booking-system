@@ -51,6 +51,10 @@ const RoomCard = ({ room, onClick }) => {
           src={room.images?.[0] || roomPlaceholder}
           alt={room.name}
           loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = roomPlaceholder;
+          }}
           className="h-48 w-full object-cover transition duration-300 group-hover:scale-105"
         />
         <span
