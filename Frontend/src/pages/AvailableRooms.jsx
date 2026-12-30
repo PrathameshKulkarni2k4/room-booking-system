@@ -2,36 +2,25 @@ import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import {
-  FaMapMarkerAlt,
-  FaStar,
-  FaWifi,
-  FaShower,
-  FaUtensils,
-  FaTv,
-  FaCar,
-  FaBed,
-  FaChair,
-} from "react-icons/fa";
+import { FaMapMarkerAlt, FaStar } from "react-icons/fa";
 import roomPlaceholder from "../../room.svg";
 import Button from "../components/ui/Button";
 import Skeleton from "../components/ui/Skeleton";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
-const facilityIcons = {
-  "Wi-Fi": <FaWifi title="Wi-Fi" />,
-  "Hot Water": <FaShower title="Hot Water" />,
-  Kitchen: <FaUtensils title="Kitchen" />,
-  Parking: <FaCar title="Parking" />,
-  "Attach Bathroom": <FaShower title="Attach Bathroom" />,
-  Balcony: <FaTv title="Balcony" />,
-  Bed: <FaBed title="Bed" />,
-  Chair: <FaChair title="Chair" />,
-  Desk: <FaChair title="Desk" />,
-  Wardrobe: <FaChair title="Wardrobe" />,
-};
-const allFacilities = Object.keys(facilityIcons);
+const allFacilities = [
+  "Wi-Fi",
+  "Hot Water",
+  "Kitchen",
+  "Parking",
+  "Attach Bathroom",
+  "Balcony",
+  "Bed",
+  "Chair",
+  "Desk",
+  "Wardrobe",
+];
 
 const DEFAULT_MIN = 1000;
 const DEFAULT_MAX = 10000;
@@ -46,47 +35,78 @@ const SORT_OPTIONS = [
 const formatPrice = (price) =>
   `₹${Number(price || 0).toLocaleString("en-IN")}`;
 
-const RoomCard = ({ room, onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="group overflow-hidden rounded-lg border border-gray-100 bg-white text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
-  >
-    <img
-      src={room.images?.[0] || roomPlaceholder}
-      alt={room.name}
-      loading="lazy"
-      className="h-44 w-full object-cover"
-    />
-    <div className="p-4">
-      <h3 className="text-base font-semibold text-gray-900 group-hover:text-primary-600">
-        {room.name}
-      </h3>
-      <p className="mt-1 flex items-center text-sm text-gray-600">
-        <FaMapMarkerAlt className="mr-1 text-primary-500" />
-        {room.address}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2 text-primary-500">
-        {room.facilities?.slice(0, 5).map((f) => (
-          <span key={f} title={f}>
-            {facilityIcons[f] || (
-              <span className="text-xs text-gray-500">{f}</span>
+const RoomCard = ({ room, onClick }) => {
+  const facilities = room.facilities || [];
+  const extra = facilities.length - 3;
+  const available = room.status === "Available";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex flex-col overflow-hidden rounded-lg border border-gray-100 bg-white text-left shadow-card transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
+    >
+      <div className="relative overflow-hidden">
+        <img
+          src={room.images?.[0] || roomPlaceholder}
+          alt={room.name}
+          loading="lazy"
+          className="h-48 w-full object-cover transition duration-300 group-hover:scale-105"
+        />
+        <span
+          className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold ${
+            available
+              ? "bg-green-100 text-green-800"
+              : "bg-gray-900/80 text-white"
+          }`}
+        >
+          {room.status}
+        </span>
+        <span className="absolute bottom-3 left-3 rounded-md bg-white/95 px-2.5 py-1 text-sm font-bold text-gray-900 shadow">
+          {formatPrice(room.price)}
+          <span className="text-xs font-normal text-gray-500"> / month</span>
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="line-clamp-1 text-base font-semibold text-gray-900 group-hover:text-primary-600">
+          {room.name}
+        </h3>
+        <p className="mt-1 flex items-center text-sm text-gray-600">
+          <FaMapMarkerAlt className="mr-1.5 shrink-0 text-primary-500" />
+          <span className="line-clamp-1">{room.address}</span>
+        </p>
+
+        {facilities.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {facilities.slice(0, 3).map((f) => (
+              <span
+                key={f}
+                className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700"
+              >
+                {f}
+              </span>
+            ))}
+            {extra > 0 && (
+              <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+                +{extra}
+              </span>
             )}
+          </div>
+        )}
+
+        <div className="mt-auto flex items-center justify-between pt-4">
+          <span className="flex items-center gap-1 text-sm font-medium text-yellow-600">
+            <FaStar /> {room.rating ? Number(room.rating).toFixed(1) : "New"}
           </span>
-        ))}
+          <span className="text-sm font-semibold text-primary-600 group-hover:underline">
+            View room →
+          </span>
+        </div>
       </div>
-      <div className="mt-4 flex items-center justify-between border-t pt-3">
-        <span className="font-bold text-primary-600">
-          {formatPrice(room.price)}{" "}
-          <span className="text-sm font-normal text-gray-500">/ month</span>
-        </span>
-        <span className="flex items-center gap-1 text-sm text-yellow-600">
-          <FaStar /> {room.rating ? Number(room.rating).toFixed(1) : "New"}
-        </span>
-      </div>
-    </div>
-  </button>
-);
+    </button>
+  );
+};
 
 RoomCard.propTypes = {
   room: PropTypes.object.isRequired,
@@ -95,7 +115,7 @@ RoomCard.propTypes = {
 
 const RoomCardSkeleton = () => (
   <div className="overflow-hidden rounded-lg border border-gray-100 bg-white shadow-card">
-    <Skeleton className="h-44 w-full rounded-none" />
+    <Skeleton className="h-48 w-full rounded-none" />
     <div className="space-y-2 p-4">
       <Skeleton className="h-4 w-2/3" />
       <Skeleton className="h-3 w-1/2" />
