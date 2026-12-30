@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import { useSocket } from "../context/SocketContext";
+import ConfirmDialog from "../components/ui/ConfirmDialog";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -39,6 +40,8 @@ const OwnerProfile = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (message || error) {
@@ -106,10 +109,8 @@ const OwnerProfile = () => {
   };
 
   const handleDeleteRoom = async (roomId) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this room?");
-    if (!confirmDelete) return;
-
     try {
+      setDeleting(true);
       await axios.delete(`${BASE}/api/v1/rooms/${roomId}`, getAuthHeaders());
       setOwnerData((prevData) => ({
         ...prevData,
@@ -119,6 +120,9 @@ const OwnerProfile = () => {
     } catch (error) {
       console.error("Failed to delete room:", error);
       setError("Failed to delete room.");
+    } finally {
+      setDeleting(false);
+      setPendingDelete(null);
     }
   };
 
@@ -384,7 +388,7 @@ const OwnerProfile = () => {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleDeleteRoom(room._id);
+                      setPendingDelete(room);
                     }}
                     className="inline-flex items-center space-x-2 text-red-500 hover:text-red-600 text-sm font-medium transition duration-200"
                   >
@@ -402,6 +406,20 @@ const OwnerProfile = () => {
         </div>
 
       </div>
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title="Delete this room?"
+        message={
+          pendingDelete
+            ? `"${pendingDelete.name}" will be removed from your listings. This cannot be undone.`
+            : ""
+        }
+        confirmLabel={deleting ? "Deleting..." : "Delete room"}
+        loading={deleting}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => pendingDelete && handleDeleteRoom(pendingDelete._id)}
+      />
     </div>
   );
 };

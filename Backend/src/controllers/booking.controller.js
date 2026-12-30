@@ -175,16 +175,18 @@ const checkUserBookedRoom = asyncHandler(async (req, res) => {
   const roomId = req.params.roomId;
   assertObjectId(roomId, "room id");
 
+  // The user's latest active request: pending or approved.
   const booking = await Booking.findOne({
     user: userId,
     room: roomId,
-    status: "approved",
-  });
+    status: { $in: ["pending", "approved"] },
+  }).sort({ createdAt: -1 });
 
-  const booked = !!booking;
+  const booked = booking?.status === "approved";
+  const status = booking?.status || null;
   return res
     .status(200)
-    .json(new ApiResponse(200, { booked }, "Booking status fetched"));
+    .json(new ApiResponse(200, { booked, status }, "Booking status fetched"));
 });
 
 const unbookRoom = asyncHandler(async (req, res) => {

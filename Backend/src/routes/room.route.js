@@ -12,6 +12,7 @@ import {
   registerRoom,
   getNearbyAvailableRooms,
   getRoomProfile,
+  getRoomContact,
   addRoomFeedback,
   deleteRoom,
   getAvailableRooms,
@@ -29,6 +30,9 @@ router.route("/:roomId").delete(verifyJWT, requireOwner, deleteRoom); // delete 
 
 // (user only)
 router.route("/:roomId/feedback").post(verifyJWT, requireUser, addRoomFeedback); // adding room feedback
+
+// (signed in) owner contact for a room
+router.route("/:roomId/contact").get(verifyJWT, getRoomContact);
 
 // (public)
 router.route("/nearby").get(getNearbyAvailableRooms); // find nearby rooms

@@ -1,22 +1,33 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
+import Input from "../components/ui/Input";
+import Button from "../components/ui/Button";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
+const FACILITIES = [
+  "Wi-Fi",
+  "Hot Water",
+  "Kitchen",
+  "Parking",
+  "Attach Bathroom",
+  "Balcony",
+  "Bed",
+  "Chair",
+  "Desk",
+  "Wardrobe",
+];
+
 const EditRoom = () => {
-  const { roomId } = useParams(); // Extract roomId from URL params
+  const { roomId } = useParams();
   const [status, setStatus] = useState("Available");
   const [price, setPrice] = useState("");
   const [facilities, setFacilities] = useState([]);
   const [message, setMessage] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const availableFacilities = [
-    "Wi-Fi", "Hot Water", "Kitchen", "Parking", "Attach Bathroom", 
-    "Balcony", "Bed", "Chair", "Desk", "Wardrobe"
-  ];
-
-  // Fetch room data when component mounts
   useEffect(() => {
     const fetchRoom = async () => {
       try {
@@ -26,19 +37,22 @@ const EditRoom = () => {
         const room = res.data.data;
         setStatus(room.status);
         setPrice(room.price);
-        setFacilities(room.facilities);
+        setFacilities(room.facilities || []);
       } catch (err) {
         console.error("Error fetching room:", err);
+        setErrorMsg("Could not load the room.");
       }
     };
     fetchRoom();
   }, [roomId]);
 
-  // Update Room
   const updateRoom = async () => {
+    setMessage("");
+    setErrorMsg("");
     try {
+      setLoading(true);
       const token = localStorage.getItem("ownertoken");
-      const res = await axios.patch(
+      await axios.patch(
         `${BASE}/api/v1/rooms/${roomId}`,
         { price, status, facilities },
         {
@@ -50,80 +64,100 @@ const EditRoom = () => {
         }
       );
       setMessage("Room updated successfully");
-      console.log("Updated room:", res.data);
     } catch (err) {
       console.error("Error updating room:", err);
-      setMessage("Failed to update room");
+      setErrorMsg(err.response?.data?.message || "Failed to update room");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Handle facility change (Checkbox)
-  const handleFacilityChange = (facility) => {
-    setFacilities((prevFacilities) =>
-      prevFacilities.includes(facility)
-        ? prevFacilities.filter((f) => f !== facility)
-        : [...prevFacilities, facility]
+  const toggleFacility = (facility) => {
+    setFacilities((prev) =>
+      prev.includes(facility)
+        ? prev.filter((f) => f !== facility)
+        : [...prev, facility]
     );
   };
 
   return (
-    <div className="max-w-xl mx-auto mt-10 p-6 bg-white rounded shadow">
-      <h2 className="text-2xl font-semibold mb-6 text-[#7472E0]">Edit Room</h2>
+    <div className="mx-auto mt-10 max-w-xl px-4">
+      <h1 className="mb-6 text-2xl font-bold text-gray-900">Edit room</h1>
 
       {message && (
-        <div className="mb-4 text-sm text-green-600 font-medium">{message}</div>
+        <p className="mb-4 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
+          {message}
+        </p>
+      )}
+      {errorMsg && (
+        <p
+          role="alert"
+          className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
+          {errorMsg}
+        </p>
       )}
 
-      {/* Status */}
-      <div className="mb-4">
-        <label className="block font-medium mb-2">Status</label>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="w-full border p-2 rounded"
-        >
-          <option value="Available">Available</option>
-          <option value="Booked">Booked</option>
-        </select>
-      </div>
+      <div className="space-y-4 rounded-lg border border-gray-100 bg-white p-6 shadow-card">
+        <div>
+          <label
+            htmlFor="room-status"
+            className="mb-1.5 block text-sm font-medium text-gray-700"
+          >
+            Status
+          </label>
+          <select
+            id="room-status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="w-full rounded-md border border-gray-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+          >
+            <option value="Available">Available</option>
+            <option value="Booked">Booked</option>
+          </select>
+        </div>
 
-      {/* Price */}
-      <div className="mb-4">
-        <label className="block font-medium mb-2">Price (₹)</label>
-        <input
+        <Input
+          label="Price per month (₹)"
           type="number"
+          min="0"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          className="w-full border p-2 rounded"
         />
-      </div>
 
-      {/* Facilities */}
-      <div className="mb-4">
-        <label className="block font-medium mb-2">Facilities</label>
-        <div className="grid grid-cols-2 gap-4">
-          {availableFacilities.map((facility) => (
-            <div key={facility} className="flex items-center">
-              <input
-                type="checkbox"
-                id={facility}
-                checked={facilities.includes(facility)}
-                onChange={() => handleFacilityChange(facility)}
-                className="mr-2"
-              />
-              <label htmlFor={facility} className="text-sm">{facility}</label>
-            </div>
-          ))}
-        </div>
-      </div>
+        <fieldset>
+          <legend className="mb-2 block text-sm font-medium text-gray-700">
+            Facilities
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {FACILITIES.map((facility) => {
+              const active = facilities.includes(facility);
+              return (
+                <label
+                  key={facility}
+                  className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition ${
+                    active
+                      ? "border-primary-500 bg-primary-50 text-primary-700"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={active}
+                    onChange={() => toggleFacility(facility)}
+                    className="sr-only"
+                  />
+                  {facility}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
 
-      {/* Update Button */}
-      <button
-        onClick={updateRoom}
-        className="mt-4 bg-[#7472E0] text-white px-4 py-2 rounded hover:bg-indigo-600"
-      >
-        Update Room
-      </button>
+        <Button onClick={updateRoom} loading={loading} className="w-full" size="lg">
+          {loading ? "Saving..." : "Save changes"}
+        </Button>
+      </div>
     </div>
   );
 };
