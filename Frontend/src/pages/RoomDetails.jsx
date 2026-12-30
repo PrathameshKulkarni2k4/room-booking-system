@@ -25,6 +25,8 @@ const RoomDetails = () => {
   const [loading, setLoading] = useState(true);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [hasBooked, setHasBooked] = useState(false);
+  const [bookingStatus, setBookingStatus] = useState(null);
+  const [showContact, setShowContact] = useState(false);
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [feedback, setFeedback] = useState({ comment: "", rating: 5 });
 
@@ -57,8 +59,10 @@ const RoomDetails = () => {
         },
       });
       setHasBooked(res.data.data.booked);
+      setBookingStatus(res.data.data.status || null);
     } catch {
       setHasBooked(false);
+      setBookingStatus(null);
     }
   };
 
@@ -91,9 +95,9 @@ const RoomDetails = () => {
         }
       );
 
-      if (res.status === 200) {
-        toast.success("Room booked successfully!");
-        setHasBooked(true);
+      if (res.status === 200 || res.status === 201) {
+        toast.success("Booking request sent. The owner will approve it.");
+        setBookingStatus("pending");
       }
     } catch (error) {
       console.error("Booking error:", error);
@@ -114,6 +118,7 @@ const RoomDetails = () => {
       if (res.status === 200) {
         toast.success("Room unbooked successfully!");
         setHasBooked(false);
+        setBookingStatus(null);
       }
     } catch (error) {
       console.error("Unbooking error:", error);
@@ -168,7 +173,10 @@ const RoomDetails = () => {
         ))}
       </Swiper>
 
-      <p className="text-gray-600 text-lg mb-4">Price: ₹{room.price}</p>
+      <p className="mb-4 text-lg font-semibold text-primary-600">
+        ₹{Number(room.price).toLocaleString("en-IN")}{" "}
+        <span className="text-sm font-normal text-gray-500">/ month</span>
+      </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div className="bg-white p-4 rounded-lg shadow">
@@ -189,10 +197,20 @@ const RoomDetails = () => {
                 <FaUserCircle className="text-[#7472E0]" />
                 <strong>Name:</strong> {room.owner.fullName || room.owner.username}
               </p>
-              <p className="flex items-center gap-2  text-sm text-gray-600">
-                <FaPhoneAlt className="text-[#7472E0]" />
-                <strong>Mobile No :</strong> {room.owner.phoneNo}
-              </p>
+              {showContact ? (
+                <p className="flex items-center gap-2 text-sm text-gray-600">
+                  <FaPhoneAlt className="text-[#7472E0]" />
+                  <strong>Mobile No:</strong> {room.owner.phoneNo}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowContact(true)}
+                  className="text-sm font-medium text-primary-600 hover:underline"
+                >
+                  Show contact number
+                </button>
+              )}
             </>
           ) : (
             <p className="text-gray-600 italic">Owner info not available</p>
@@ -234,20 +252,35 @@ const RoomDetails = () => {
       </div>
 
       {!isOwner && (
-        <div className="text-center mt-8">
-          {room.status === "Available" && !hasBooked && (
+        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+          {bookingStatus === "pending" && (
+            <span className="inline-flex items-center rounded-full bg-amber-100 px-4 py-1.5 text-sm font-medium text-amber-800">
+              Booking request pending — waiting for the owner
+            </span>
+          )}
+          {bookingStatus === "approved" && (
+            <span className="inline-flex items-center rounded-full bg-green-100 px-4 py-1.5 text-sm font-medium text-green-800">
+              Booked
+            </span>
+          )}
+          {!bookingStatus && room.status !== "Available" && (
+            <span className="inline-flex items-center rounded-full bg-gray-100 px-4 py-1.5 text-sm font-medium text-gray-700">
+              Room is {String(room.status).toLowerCase()}
+            </span>
+          )}
+          {!bookingStatus && room.status === "Available" && (
             <button
               onClick={handleBooking}
               disabled={bookingLoading}
-              className="px-6 py-3 bg-[#7472E0] hover:bg-[#5b59c7] text-white rounded-full font-semibold text-lg transition duration-300"
+              className="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-full font-semibold text-lg transition duration-300 disabled:opacity-60"
             >
               {bookingLoading ? "Booking..." : "Book Now"}
             </button>
           )}
-          {hasBooked && (
+          {bookingStatus === "approved" && (
             <button
               onClick={handleUnbook}
-              className="ml-4 px-6 py-3 bg-red-600 hover:bg-red-500 text-white rounded-full font-semibold text-lg transition duration-300"
+              className="px-6 py-3 bg-red-600 hover:bg-red-500 text-white rounded-full font-semibold text-lg transition duration-300"
             >
               Unbook
             </button>
