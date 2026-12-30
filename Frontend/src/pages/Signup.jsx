@@ -119,10 +119,10 @@ const Signup = () => {
       });
 
       if (res.status === 201 || res.status === 200) {
-        toast.success("Signup successful! Redirecting...");
+        toast.success("Signup successful! Please log in.");
         reset();
         setTimeout(() => {
-          navigate("/rooms");
+          navigate("/user-login");
         }, 1500);
       }
     } catch (err) {

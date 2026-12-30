@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import signupImg from "../assets/home.png";
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import { toast, ToastContainer } from "react-toastify";
@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { loginUser } = useAuth();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
@@ -22,8 +23,10 @@ const Login = () => {
     try {
       const data = await loginUser(formData);
       toast.success(data.message || "Login successful!");
+      // Return to the page the guard sent the user away from.
+      const from = location.state?.from?.pathname || "/rooms";
       setTimeout(() => {
-        navigate("/rooms");
+        navigate(from, { replace: true });
       }, 1200);
     } catch (error) {
       console.error("Login error:", error.response?.data || error.message);

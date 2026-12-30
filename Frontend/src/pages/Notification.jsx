@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "axios";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -20,14 +21,18 @@ const getAuthHeaders = () => {
 const Notification = () => {
   const { notificationId } = useParams();
   const navigate = useNavigate();
+  const { role } = useAuth();
   const [notification, setNotification] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const fetchNotification = async () => {
+    // Seekers read /users/notifications, owners read /owner/notifications.
+    const basePath =
+      role === "owner" ? "/api/v1/owner/notifications" : "/api/v1/users/notifications";
     try {
       const res = await axios.get(
-        `${BASE}/api/v1/owner/notifications/${notificationId}`,
+        `${BASE}${basePath}/${notificationId}`,
         getAuthHeaders()
       );
       setNotification(res.data.data);
@@ -71,7 +76,7 @@ const Notification = () => {
         {new Date(notification.createdAt).toLocaleString()}
       </div>
 
-      {notification.type === "booking" && notification.booking && (
+      {role === "owner" && notification.type === "booking" && notification.booking && (
         <div className="mt-4 flex gap-4">
           <button
             className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"

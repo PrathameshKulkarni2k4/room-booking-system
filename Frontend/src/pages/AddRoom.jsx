@@ -51,7 +51,6 @@ const AddRoom = () => {
 
     // Get token from localStorage
     const token = localStorage.getItem("ownertoken");
-    console.log("this is owenr token : ",token);
     
     try {
       const response = await axios.post(

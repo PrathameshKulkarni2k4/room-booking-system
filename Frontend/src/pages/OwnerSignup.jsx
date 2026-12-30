@@ -8,7 +8,7 @@ import signupImg from "../assets/home.png";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
-const Signup = () => {
+const OwnerSignup = () => {
   const navigate = useNavigate();
   const {
     register,
@@ -111,17 +111,17 @@ const Signup = () => {
 
     try {
       setLoading(true);
-      const res = await axios.post(`${BASE}/api/v1/users/register`, payload, {
+      const res = await axios.post(`${BASE}/api/v1/owner/register`, payload, {
         headers: {
           "Content-Type": "application/json",
         },
       });
 
       if (res.status === 201 || res.status === 200) {
-        toast.success("Signup successful! Redirecting...");
+        toast.success("Owner signup successful! Please log in.");
         reset();
         setTimeout(() => {
-          navigate("/rooms");
+          navigate("/owner-login");
         }, 1500);
       }
     } catch (err) {
@@ -378,4 +378,4 @@ const Signup = () => {
   );
 };
 
-export default Signup;
+export default OwnerSignup;

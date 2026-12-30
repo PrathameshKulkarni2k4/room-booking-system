@@ -185,9 +185,7 @@ const UserProfile = () => {
                     try {
                       await axios.delete(
                         `${BASE}/api/v1/users/notifications/clear`,
-                        {
-                          withCredentials: true,
-                        }
+                        getAuthHeaders()
                       );
                       setNotifications([]);
                       setUnreadCount(0);
