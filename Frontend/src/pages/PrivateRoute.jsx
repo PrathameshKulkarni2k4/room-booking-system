@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 
 // Guards a route. Pass role="user" or role="owner" to also require that role;
 // omit it to require only that someone is signed in.
+// eslint-disable-next-line react/prop-types
 const PrivateRoute = ({ children, role }) => {
   const { isAuthenticated, role: currentRole } = useAuth();
   const location = useLocation();

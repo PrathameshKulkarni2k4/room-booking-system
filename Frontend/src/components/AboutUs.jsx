@@ -1,4 +1,3 @@
-import React from "react";
 import { FaUsers, FaHome, FaHeart, FaUserCircle } from "react-icons/fa";
 
 const AboutUs = () => {
@@ -16,7 +15,7 @@ const AboutUs = () => {
         </h2>
         <p className="text-lg text-gray-600 mb-12 max-w-3xl mx-auto">
           At Room Buddy, we believe that finding the right roommate can
-          transform your living experience. We're passionate about creating a
+          transform your living experience. We&apos;re passionate about creating a
           platform that makes this process easy, safe, and even enjoyable.
         </p>
 

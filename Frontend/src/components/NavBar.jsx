@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { HiMenu, HiX, HiUserCircle } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
 

@@ -7,6 +7,7 @@ export const SocketContext = createContext();
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || import.meta.env.VITE_API_BASE_URL;
 
+// eslint-disable-next-line react/prop-types
 export const SocketProvider = ({ children }) => {
   const { isAuthenticated, role } = useAuth();
   const [socket, setSocket] = useState(null);

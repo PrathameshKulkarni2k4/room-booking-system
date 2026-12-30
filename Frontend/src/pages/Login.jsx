@@ -13,14 +13,17 @@ const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
 
     try {
+      setLoading(true);
       const data = await loginUser(formData);
       toast.success(data.message || "Login successful!");
       // Return to the page the guard sent the user away from.
@@ -31,6 +34,8 @@ const Login = () => {
     } catch (error) {
       console.error("Login error:", error.response?.data || error.message);
       toast.error(error.response?.data?.message || "Login failed. Try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -93,9 +98,14 @@ const Login = () => {
             </div>
             <button
               type="submit"
-              className="w-full py-3 bg-[#7472E0] text-white font-semibold rounded-xl hover:bg-[#5e5ccd] transition"
+              disabled={loading}
+              className={`w-full py-3 text-white font-semibold rounded-xl transition ${
+                loading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-[#7472E0] hover:bg-[#5e5ccd]"
+              }`}
             >
-              Login
+              {loading ? "Logging in..." : "Login"}
             </button>
           </form>
 

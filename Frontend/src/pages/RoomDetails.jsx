@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -8,7 +8,6 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { SocketContext } from "../context/SocketContext.jsx";
 import {
   FaMapMarkerAlt,
   FaUserCircle,
@@ -28,7 +27,6 @@ const RoomDetails = () => {
   const [hasBooked, setHasBooked] = useState(false);
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [feedback, setFeedback] = useState({ comment: "", rating: 5 });
-  const socket = useContext(SocketContext);
 
   const usertoken = localStorage.getItem("usertoken");
   const isOwner = !!localStorage.getItem("ownertoken");
@@ -59,7 +57,7 @@ const RoomDetails = () => {
         },
       });
       setHasBooked(res.data.data.booked);
-    } catch (error) {
+    } catch {
       setHasBooked(false);
     }
   };
@@ -137,7 +135,7 @@ const RoomDetails = () => {
       toast.success("Feedback submitted!");
       setShowFeedbackForm(false);
       fetchRoomDetails();
-    } catch (error) {
+    } catch {
       toast.error("Failed to submit feedback.");
     }
   };
@@ -159,7 +157,7 @@ const RoomDetails = () => {
         slidesPerView={1}
         className="rounded-lg overflow-hidden mb-6 shadow-lg"
       >
-        {room.images.map((img, index) => (
+        {(room.images || []).map((img, index) => (
           <SwiperSlide key={index}>
             <img
               src={img}
@@ -229,7 +227,7 @@ const RoomDetails = () => {
           Facilities
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {room.facilities.map((facility, index) =>
+          {(room.facilities || []).map((facility) =>
             renderFacility(facility, true)
           )}
         </div>
@@ -259,8 +257,8 @@ const RoomDetails = () => {
 
       <div className="bg-white p-6 rounded-lg shadow mt-6">
         <h3 className="text-xl font-semibold text-[#7472E0] mb-4">Feedback</h3>
-        {room.feedback.length ? (
-          room.feedback.map((fb, idx) => (
+        {(room.feedback || []).length ? (
+          (room.feedback || []).map((fb, idx) => (
             <div key={idx} className="border-b pb-4 mb-4">
               <p className="text-sm text-gray-600">By: {fb.user.username}</p>
               <p className="text-gray-800">{fb.comment}</p>

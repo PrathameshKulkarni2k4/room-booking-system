@@ -3,17 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useSocket } from "../context/SocketContext.jsx";
-import {
-  FaEdit,
-  FaPlus,
-  FaHome,
-  FaEnvelope,
-  FaPhoneAlt,
-  FaUser,
-  FaTrash,
-  FaSignOutAlt,
-  FaBell,
-} from "react-icons/fa";
+import { FaHome } from "react-icons/fa";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -49,7 +39,6 @@ const UserProfile = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [allocatedRooms, setAllocatedRooms] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -67,7 +56,6 @@ const UserProfile = () => {
         setUserData(user);
         setNotifications(notifications);
         setUnreadCount(notifications.length);
-        setAllocatedRooms(res.data.data.rooms || []);
       }
     } catch (error) {
       console.error("Error fetching user profile:", error);
@@ -77,7 +65,6 @@ const UserProfile = () => {
   const fetchAllocatedRooms = async () => {
     try {
       const response = await axios.get(`${BASE}/api/v1/booking/user-rooms`, getAuthHeaders());
-      setAllocatedRooms(response.data.data || []);
       setUserRooms(response.data.data || []);
     } catch (error) {
       console.error("Error fetching allocated rooms:", error);
@@ -150,6 +137,28 @@ const UserProfile = () => {
       alert("Failed to log out");
     }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-700">
+        Loading profile...
+      </div>
+    );
+  }
+
+  if (errorMsg) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50 text-gray-700">
+        <p>{errorMsg}</p>
+        <button
+          onClick={fetchAllocatedRooms}
+          className="px-4 py-2 rounded bg-indigo-600 text-white text-sm"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
 
