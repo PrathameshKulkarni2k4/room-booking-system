@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   FaMapMarkerAlt,
   FaStar,
@@ -119,6 +119,8 @@ const AvailableRooms = () => {
   const [showNearbyRooms, setShowNearbyRooms] = useState(false);
   const [sort, setSort] = useState("newest");
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const q = (searchParams.get("q") || "").trim().toLowerCase();
 
   const fetchRooms = async () => {
     try {
@@ -229,7 +231,10 @@ const AvailableRooms = () => {
   const source = showNearbyRooms ? nearbyRooms : rooms;
 
   const sortedRooms = useMemo(() => {
-    const list = [...source];
+    const list = source.filter(
+      (r) =>
+        !q || `${r.name} ${r.address}`.toLowerCase().includes(q)
+    );
     switch (sort) {
       case "price-asc":
         return list.sort((a, b) => a.price - b.price);
@@ -242,7 +247,7 @@ const AvailableRooms = () => {
           (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
         );
     }
-  }, [source, sort]);
+  }, [source, sort, q]);
 
   return (
     <div className="min-h-screen bg-canvas px-4 py-8">
@@ -360,6 +365,7 @@ const AvailableRooms = () => {
                 <p className="mt-1 text-sm text-gray-600">
                   {sortedRooms.length}{" "}
                   {sortedRooms.length === 1 ? "room" : "rooms"} found
+                  {q ? ` for “${searchParams.get("q")}”` : ""}
                   {filtersActive ? " with your filters" : ""}
                 </p>
               )}
@@ -408,7 +414,9 @@ const AvailableRooms = () => {
           ) : sortedRooms.length === 0 ? (
             <div className="rounded-lg border border-gray-100 bg-white p-10 text-center shadow-card">
               <p className="text-gray-700">
-                No rooms match your filters.
+                {q
+                  ? `No rooms match “${searchParams.get("q")}”.`
+                  : "No rooms match your filters."}
               </p>
               {filtersActive && (
                 <Button className="mt-4" onClick={resetFilters}>
