@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import loginImage from "../assets/home.png"; // Image
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline"; // Importing the eye icons
 import { toast, ToastContainer } from "react-toastify";
@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 
 const OwnerLogin = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { loginOwner } = useAuth();
   const [formData, setFormData] = useState({ identifier: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
@@ -32,7 +33,8 @@ const OwnerLogin = () => {
       await loginOwner(payload);
 
       toast.success("Owner login successful!");
-      navigate("/owner-profile");
+      const from = location.state?.from?.pathname || "/owner-profile";
+      navigate(from, { replace: true });
     } catch (error) {
       toast.error(error.response?.data?.message || "Login failed! Try again.");
     }

@@ -95,10 +95,11 @@ const RoomDetails = () => {
 
       if (res.status === 200) {
         toast.success("Room booked successfully!");
+        setHasBooked(true);
       }
     } catch (error) {
       console.error("Booking error:", error);
-      toast.error("Failed to book room.");
+      toast.error(error.response?.data?.message || "Failed to book room.");
     } finally {
       setBookingLoading(false);
     }

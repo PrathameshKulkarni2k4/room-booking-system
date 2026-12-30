@@ -126,6 +126,8 @@ const Navbar = () => {
               {/* Only show hamburger when not logged in */}
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Toggle navigation"
+                aria-expanded={menuOpen}
                 className="text-3xl text-[#7472E0] z-50"
               >
                 {menuOpen ? <HiX /> : <HiMenu />}
@@ -138,7 +140,7 @@ const Navbar = () => {
       {/* Mobile Menu (Only if not logged in) */}
       {!isLoggedIn && menuOpen && (
         <>
-          <div className="fixed top-0 right-0  w-64 bg-white shadow-lg z-[-10] mt-16 p-6 flex flex-col gap-4 text-sm font-medium text-gray-800">
+          <div className="fixed top-0 right-0  w-64 bg-white shadow-lg z-40 mt-16 p-6 flex flex-col gap-4 text-sm font-medium text-gray-800">
             <button
               onClick={() => {
                 setMenuOpen(false);

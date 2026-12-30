@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, Link } from "react-router-dom";
 import { ToastContainer, Bounce } from "react-toastify";
 
 import Home from "./pages/Home";
@@ -23,6 +23,21 @@ import Notification from "./pages/Notification";
 // Import your SocketProvider
 import { SocketProvider } from "./context";
 import RoomFinderLoader from "./components/RoomFinderLoader";
+
+const NotFound = () => (
+  <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
+    <h1 className="text-4xl font-bold text-gray-800 mb-2">404</h1>
+    <p className="text-gray-600 mb-6">
+      The page you are looking for does not exist.
+    </p>
+    <Link
+      to="/"
+      className="px-5 py-2 rounded-full bg-[#7472E0] text-white font-semibold"
+    >
+      Go home
+    </Link>
+  </div>
+);
 
 const App = () => {
   return (
@@ -95,6 +110,8 @@ const App = () => {
               </PrivateRoute>
             }
           />
+
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />
       </div>

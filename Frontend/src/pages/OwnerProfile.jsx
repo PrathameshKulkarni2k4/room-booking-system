@@ -38,6 +38,7 @@ const OwnerProfile = () => {
   const [editMode, setEditMode] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     if (message || error) {
@@ -50,6 +51,7 @@ const OwnerProfile = () => {
   }, [message, error]);
 
   const fetchOwnerProfile = async () => {
+    setLoadError("");
     try {
       const res = await axios.get(`${BASE}/api/v1/owner/profile`, getAuthHeaders());
       if (res.data.success) {
@@ -60,6 +62,7 @@ const OwnerProfile = () => {
       }
     } catch (error) {
       console.error("Error fetching owner profile:", error);
+      setLoadError("Could not load your profile. Please try again.");
     }
   };
 
@@ -132,8 +135,20 @@ const OwnerProfile = () => {
 
   if (!ownerData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-700">
-        Loading profile...
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50 text-gray-700">
+        {loadError ? (
+          <>
+            <p>{loadError}</p>
+            <button
+              onClick={fetchOwnerProfile}
+              className="px-4 py-2 rounded bg-indigo-600 text-white text-sm"
+            >
+              Retry
+            </button>
+          </>
+        ) : (
+          "Loading profile..."
+        )}
       </div>
     );
   }
@@ -170,9 +185,7 @@ const OwnerProfile = () => {
                   onClick={async () => {
                     setIsClearing(true);
                     try {
-                      await axios.delete(`${BASE}/api/v1/owner/notifications/clear`, {
-                        withCredentials: true,
-                      });
+                      await axios.delete(`${BASE}/api/v1/owner/notifications/clear`, getAuthHeaders());
                       setNotifications([]);
                       setUnreadCount(0);
                       setShowNotifications(false);
