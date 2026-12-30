@@ -29,11 +29,11 @@ const FAQ = () => {
   };
 
   return (
-    <section id="faq" className="py-16 px-4 bg-gray-100">
-      <h2 className="text-3xl font-bold text-center text-gray-800 mb-10">Frequently Asked Questions</h2>
+    <section id="faq" className="bg-canvas py-16 px-4">
+      <h2 className="mb-10 text-center text-2xl font-bold text-gray-900 sm:text-3xl">Frequently Asked Questions</h2>
       <div className="max-w-2xl mx-auto space-y-4">
         {faqData.map((faq, index) => (
-          <div key={index} className="bg-white p-6 rounded-xl shadow-lg">
+          <div key={index} className="rounded-lg border border-gray-100 bg-white p-6 shadow-card">
             <button
               type="button"
               aria-expanded={openIndex === index}

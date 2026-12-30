@@ -6,7 +6,7 @@ const ContactUs = () => {
   return (
     <section id="contact" className="py-20 px-4 bg-white w-full">
       <h2 className="text-3xl font-bold text-center text-gray-800 mb-12">Contact Us</h2>
-      <div className="max-w-3xl mx-auto bg-canvas p-8 rounded-xl shadow-lg space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6 rounded-lg border border-gray-100 bg-white p-8 shadow-card">
         <div className="flex items-start gap-4">
           <FaMapMarkerAlt className="text-primary-500 text-xl mt-1" />
           <div>

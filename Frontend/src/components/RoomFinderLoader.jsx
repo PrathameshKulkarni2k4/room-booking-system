@@ -1,23 +1,11 @@
-import { useEffect, useState } from 'react';
-import loaderGif from '../assets/loadertest.gif';
-
-const RoomFinderLoader = () => {
-  const [showLoader, setShowLoader] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowLoader(false);
-    }, 3000); // Show for 3 seconds
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!showLoader) return null;
-
-  return (
-    <div className="flex items-center justify-center h-screen w-screen bg-white">
-      <img src={loaderGif} alt="Loading..." className="w-24 h-24" />
-    </div>
-  );
-};
+const RoomFinderLoader = () => (
+  <div className="flex min-h-[60vh] items-center justify-center bg-canvas">
+    <span
+      role="status"
+      aria-label="Loading"
+      className="h-8 w-8 animate-spin rounded-full border-2 border-primary-500 border-t-transparent"
+    />
+  </div>
+);
 
 export default RoomFinderLoader;
