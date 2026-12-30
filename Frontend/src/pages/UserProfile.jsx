@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
-import { useSocket } from "../context/SocketContext.jsx";
 import { FaHome } from "react-icons/fa";
+import { useSocket } from "../context/SocketContext.jsx";
+import Input from "../components/ui/Input";
+import Button from "../components/ui/Button";
 
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -28,34 +29,30 @@ const UserProfile = () => {
     email: "",
     phoneNo: "",
   });
-
   const [editMode, setEditMode] = useState(false);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [passwordData, setPasswordData] = useState({
     oldPassword: "",
     newPassword: "",
   });
-  const [showOldPassword, setShowOldPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [showNotifications, setShowNotifications] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
-
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [userRooms, setUserRooms] = useState([]);
 
   const fetchUserProfile = async () => {
     try {
-      const res = await axios.get(`${BASE}/api/v1/users/profile`, getAuthHeaders());
+      const res = await axios.get(
+        `${BASE}/api/v1/users/profile`,
+        getAuthHeaders()
+      );
       if (res.data.success) {
-        const { user, notifications } = res.data.data;
+        const { user, notifications: notes } = res.data.data;
         setUserData(user);
-        setNotifications(notifications);
-        setUnreadCount(notifications.length);
+        setNotifications(notes);
       }
     } catch (error) {
       console.error("Error fetching user profile:", error);
@@ -64,11 +61,16 @@ const UserProfile = () => {
 
   const fetchAllocatedRooms = async () => {
     try {
-      const response = await axios.get(`${BASE}/api/v1/booking/user-rooms`, getAuthHeaders());
+      const response = await axios.get(
+        `${BASE}/api/v1/booking/user-rooms`,
+        getAuthHeaders()
+      );
       setUserRooms(response.data.data || []);
     } catch (error) {
       console.error("Error fetching allocated rooms:", error);
-      setErrorMsg(error.response?.data?.message || "Failed to fetch allocated rooms.");
+      setErrorMsg(
+        error.response?.data?.message || "Failed to fetch allocated rooms."
+      );
     } finally {
       setLoading(false);
     }
@@ -81,11 +83,11 @@ const UserProfile = () => {
 
     const handleNewNotification = (notification) => {
       setNotifications((prev) => [notification, ...prev]);
-      setUnreadCount((prev) => prev + 1);
     };
 
     socket.on("new-notification", handleNewNotification);
     return () => socket.off("new-notification", handleNewNotification);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket]);
 
   const handleInputChange = (e) => {
@@ -99,7 +101,11 @@ const UserProfile = () => {
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.patch(`${BASE}/api/v1/users/profile`, userData, getAuthHeaders());
+      const res = await axios.patch(
+        `${BASE}/api/v1/users/profile`,
+        userData,
+        getAuthHeaders()
+      );
       setMessage(res.data.message);
       setError("");
       setEditMode(false);
@@ -138,274 +144,252 @@ const UserProfile = () => {
     }
   };
 
+  const clearNotifications = async () => {
+    setIsClearing(true);
+    try {
+      await axios.delete(
+        `${BASE}/api/v1/users/notifications/clear`,
+        getAuthHeaders()
+      );
+      setNotifications([]);
+    } catch (error) {
+      console.error("Failed to clear notifications:", error);
+    } finally {
+      setIsClearing(false);
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-canvas text-gray-700">
-        Loading profile...
+      <div className="mx-auto max-w-5xl px-4 py-10">
+        <div className="h-8 w-1/3 animate-pulse rounded bg-gray-200" />
+        <div className="mt-6 h-40 w-full animate-pulse rounded-lg bg-gray-200" />
       </div>
     );
   }
 
   if (errorMsg) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-canvas text-gray-700">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-gray-700">
         <p>{errorMsg}</p>
-        <button
-          onClick={fetchAllocatedRooms}
-          className="px-4 py-2 rounded bg-primary-600 text-white text-sm"
-        >
+        <Button variant="secondary" onClick={fetchAllocatedRooms}>
           Retry
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-
-    <div className="min-h-screen bg-canvas text-gray-800 py-10 px-4">
-      <div className="max-w-6xl mx-auto space-y-6 relative">
-        {/* Top Actions */}
-        <div className="absolute right-0 top-0 flex items-center space-x-4 pr-4">
-          <button
-            onClick={() => {
-              setShowNotifications((prev) => !prev);
-              setUnreadCount(0);
-            }}
-            className="relative p-3 bg-primary-500 text-white rounded-full shadow-card hover:bg-primary-600"
-          >
-            <span className="text-xl">🔔</span>
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-
-          {showNotifications && (
-            <div className="absolute right-0 top-16 mt-3 w-80 bg-white shadow-xl rounded-lg z-20 max-h-96 overflow-y-auto border border-gray-200">
-              <div className="p-4 font-semibold text-gray-700 flex justify-between items-center border-b">
-                <span>Notifications</span>
-                <button
-                  className={`text-xs text-primary-600 hover:underline ${isClearing ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
-                  disabled={isClearing}
-                  onClick={async () => {
-                    setIsClearing(true);
-                    try {
-                      await axios.delete(
-                        `${BASE}/api/v1/users/notifications/clear`,
-                        getAuthHeaders()
-                      );
-                      setNotifications([]);
-                      setUnreadCount(0);
-                      setShowNotifications(false);
-                    } catch (error) {
-                      console.error("Failed to clear notifications:", error);
-                    } finally {
-                      setIsClearing(false);
-                    }
-                  }}
-                >
-                  {isClearing ? "Clearing..." : "Clear All"}
-                </button>
-              </div>
-              {notifications.length > 0 ? (
-                notifications.map((note, i) => (
-                  <div
-                    key={i}
-                    className="p-4 hover:bg-canvas cursor-pointer border-b"
-                    onClick={() => {
-                      if (note._id) navigate(`/notifications/${note._id}`);
-                      setShowNotifications(false);
-                    }}
-                  >
-                    <p className="text-sm">{note.message}</p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {new Date(note.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <div className="p-6 text-center text-gray-400">
-                  No notifications yet.
-                </div>
-              )}
-            </div>
-          )}
-
-          <button
-            onClick={handleLogout}
-            className="px-5 py-2 bg-red-500 text-white font-semibold rounded-lg hover:bg-red-600"
-          >
-            Log Out
-          </button>
-        </div>
-
-        {/* Header */}
-        <div className="pt-16 mb-10">
-          <h2 className="text-4xl font-bold text-primary-700">User Profile</h2>
+    <div className="min-h-screen bg-canvas py-8">
+      <div className="mx-auto max-w-5xl px-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Your profile</h1>
+            <p className="mt-1 text-sm text-gray-600">
+              Signed in as {userData.email}
+            </p>
+          </div>
+          <Button variant="secondary" onClick={handleLogout}>
+            Log out
+          </Button>
         </div>
 
         {(message || error) && (
-          <div
-            className={`mt-24 p-4 rounded-lg font-medium ${message
-              ? "bg-green-100 text-green-700"
-              : "bg-red-100 text-red-700"
-              }`}
+          <p
+            role={error ? "alert" : "status"}
+            className={`mt-4 rounded-md border px-3 py-2 text-sm ${
+              message
+                ? "border-green-200 bg-green-50 text-green-700"
+                : "border-red-200 bg-red-50 text-red-700"
+            }`}
           >
             {message || error}
-          </div>
+          </p>
         )}
 
-        {/* Profile Info */}
-        <div className="bg-white rounded-xl shadow-lg p-8 mt-24">
-          <h3 className="text-2xl font-bold mb-6">Personal Information</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {["fullName", "username", "phoneNo"].map((field) => (
-              <div key={field}>
-                <label className="block text-sm font-semibold mb-2 capitalize">
-                  {field === "phoneNo" ? "Phone Number" : field}
-                </label>
-                {editMode ? (
-                  <input
-                    type="text"
-                    name={field}
-                    value={userData[field]}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-indigo-500"
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          {/* Left: personal info + password */}
+          <div className="space-y-6">
+            <section className="rounded-lg border border-gray-100 bg-white p-6 shadow-card">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Personal information
+                </h2>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setEditMode(!editMode);
+                    if (editMode) fetchUserProfile();
+                  }}
+                >
+                  {editMode ? "Cancel" : "Edit profile"}
+                </Button>
+              </div>
+
+              <form
+                onSubmit={handleUpdateProfile}
+                className="mt-4 grid gap-4 sm:grid-cols-2"
+              >
+                <Input
+                  label="Full name"
+                  name="fullName"
+                  value={userData.fullName || ""}
+                  onChange={handleInputChange}
+                  readOnly={!editMode}
+                />
+                <Input
+                  label="Username"
+                  name="username"
+                  value={userData.username || ""}
+                  onChange={handleInputChange}
+                  readOnly={!editMode}
+                />
+                <Input
+                  label="Phone number"
+                  name="phoneNo"
+                  value={userData.phoneNo || ""}
+                  onChange={handleInputChange}
+                  readOnly={!editMode}
+                />
+                <Input
+                  label="Email"
+                  name="email"
+                  value={userData.email || ""}
+                  readOnly
+                />
+
+                {editMode && (
+                  <div className="sm:col-span-2 flex justify-end">
+                    <Button type="submit">Save changes</Button>
+                  </div>
+                )}
+              </form>
+            </section>
+
+            <section className="rounded-lg border border-gray-100 bg-white p-6 shadow-card">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Password
+                </h2>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setShowPasswordForm(!showPasswordForm)}
+                >
+                  {showPasswordForm ? "Cancel" : "Change password"}
+                </Button>
+              </div>
+
+              {showPasswordForm && (
+                <form onSubmit={handleChangePassword} className="mt-4 space-y-4">
+                  <Input
+                    label="Old password"
+                    type="password"
+                    name="oldPassword"
+                    value={passwordData.oldPassword}
+                    onChange={handlePasswordChange}
+                    autoComplete="current-password"
                   />
-                ) : (
-                  <p className="px-4 py-2 bg-canvas border rounded-md">
-                    {userData[field] || "N/A"}
-                  </p>
+                  <Input
+                    label="New password"
+                    type="password"
+                    name="newPassword"
+                    value={passwordData.newPassword}
+                    onChange={handlePasswordChange}
+                    autoComplete="new-password"
+                    hint="At least 8 characters"
+                  />
+                  <Button type="submit">Update password</Button>
+                </form>
+              )}
+            </section>
+          </div>
+
+          {/* Right: notifications + booked rooms */}
+          <div className="space-y-6">
+            <section className="rounded-lg border border-gray-100 bg-white p-6 shadow-card">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-gray-900">
+                  Notifications
+                  {notifications.length > 0 && (
+                    <span className="ml-2 rounded-full bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-700">
+                      {notifications.length}
+                    </span>
+                  )}
+                </h2>
+                {notifications.length > 0 && (
+                  <button
+                    className={`text-xs text-primary-600 hover:underline ${
+                      isClearing ? "cursor-not-allowed opacity-50" : ""
+                    }`}
+                    disabled={isClearing}
+                    onClick={clearNotifications}
+                  >
+                    {isClearing ? "Clearing..." : "Clear all"}
+                  </button>
                 )}
               </div>
-            ))}
-            <div>
-              <label className="block text-sm font-semibold mb-2">Email</label>
-              <p className="px-4 py-2 bg-canvas border rounded-md">
-                {userData.email}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex justify-end space-x-4 pt-6">
-            <button
-              onClick={() => {
-                setEditMode(!editMode);
-                if (editMode) fetchUserProfile();
-              }}
-              className="px-6 py-2 border text-gray-700 rounded-lg hover:bg-gray-100"
-            >
-              {editMode ? "Cancel" : "Edit Profile"}
-            </button>
-            {editMode && (
-              <button
-                onClick={handleUpdateProfile}
-                className="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
-              >
-                Save Changes
-              </button>
-            )}
-          </div>
-        </div>
+              {notifications.length > 0 ? (
+                <ul className="mt-3 divide-y divide-gray-100">
+                  {notifications.map((note, i) => (
+                    <li key={note._id || i}>
+                      <button
+                        type="button"
+                        className="w-full py-3 text-left hover:bg-gray-50"
+                        onClick={() => {
+                          if (note._id) navigate(`/notifications/${note._id}`);
+                        }}
+                      >
+                        <p className="text-sm text-gray-800">{note.message}</p>
+                        <p className="mt-0.5 text-xs text-gray-500">
+                          {new Date(note.createdAt).toLocaleString()}
+                        </p>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-gray-500">
+                  No notifications yet.
+                </p>
+              )}
+            </section>
 
-        {/* Change Password */}
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          <h3 className="text-2xl font-bold mb-6">Change Password</h3>
-          <div className="mb-6">
-            <button
-              onClick={() => setShowPasswordForm(!showPasswordForm)}
-              className="px-6 py-2 border text-primary-600 rounded-lg hover:bg-primary-50"
-            >
-              {showPasswordForm ? "Cancel" : "Change Password"}
-            </button>
-          </div>
+            <section className="rounded-lg border border-gray-100 bg-white p-6 shadow-card">
+              <h2 className="text-lg font-semibold text-gray-900">
+                Booked rooms
+              </h2>
 
-          {showPasswordForm && (
-            <form onSubmit={handleChangePassword} className="space-y-5">
-              <div className="relative">
-                <label className="block text-sm font-semibold mb-2">
-                  Old Password
-                </label>
-                <input
-                  type={showOldPassword ? "text" : "password"}
-                  name="oldPassword"
-                  value={passwordData.oldPassword}
-                  onChange={handlePasswordChange}
-                  className="w-full px-4 py-2 border rounded-md"
-                />
-                <div
-                  className="absolute right-3 top-9 cursor-pointer"
-                  onClick={() => setShowOldPassword((prev) => !prev)}
-                >
-                  {showOldPassword ? <EyeOff /> : <Eye />}
+              {userRooms.length > 0 ? (
+                <ul className="mt-3 space-y-3">
+                  {userRooms.map((room) => (
+                    <li key={room._id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/rooms/${room._id}`)}
+                        className="w-full rounded-md border border-gray-100 p-3 text-left hover:bg-gray-50"
+                      >
+                        <p className="text-sm font-semibold text-gray-900">
+                          {room.name}
+                        </p>
+                        <p className="text-xs text-gray-600">{room.address}</p>
+                        <p className="mt-1 text-sm font-semibold text-primary-600">
+                          ₹{Number(room.price).toLocaleString("en-IN")} / month
+                        </p>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="mt-3 text-center text-gray-500">
+                  <FaHome className="mx-auto mb-2 text-3xl text-gray-300" />
+                  <p className="text-sm">No rooms booked yet.</p>
                 </div>
-              </div>
-
-              <div className="relative">
-                <label className="block text-sm font-semibold mb-2">
-                  New Password
-                </label>
-                <input
-                  type={showNewPassword ? "text" : "password"}
-                  name="newPassword"
-                  value={passwordData.newPassword}
-                  onChange={handlePasswordChange}
-                  className="w-full px-4 py-2 border rounded-md"
-                />
-                <div
-                  className="absolute right-3 top-9 cursor-pointer"
-                  onClick={() => setShowNewPassword((prev) => !prev)}
-                >
-                  {showNewPassword ? <EyeOff /> : <Eye />}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
-              >
-                Update Password
-              </button>
-            </form>
-          )}
-        </div>
-
-        {/* Allocated Rooms */}
-        <div className="bg-white rounded-lg shadow-lg p-8">
-          <h3 className="text-xl font-semibold text-gray-700 mb-4">Allocated Rooms</h3>
-
-
-
-
-
-          {/* Allocated rooms */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {userRooms.length > 0 ? (
-              userRooms.map((room) => (
-                <div
-                  key={room._id}
-                  onClick={() => navigate(`/rooms/${room._id}`)}
-                  className="bg-white rounded-xl shadow-card p-6 border border-gray-100 hover:shadow-lg transition duration-200 relative cursor-pointer group"
-                >
-                  <h4 className="text-xl font-semibold text-primary-700 mb-2 group-hover:text-primary-800 transition duration-200">{room.name}</h4>
-                  <p className="text-sm text-gray-600 mb-1">
-                    <span className="font-medium text-gray-700">Location:</span> {room.address}
-                  </p>
-                  <p className="text-sm text-gray-600 mb-4">
-                    <span className="font-medium text-gray-700">Price:</span> ₹{room.price}
-                  </p>
-                </div>
-              ))
-            ) : (
-              <div className="col-span-full text-center text-gray-500 py-10">
-                <FaHome className="mx-auto mb-4 text-gray-300 text-6xl" />
-                <p className="text-lg italic">No rooms listed yet. </p>
-              </div>
-            )}
+              )}
+            </section>
           </div>
-
         </div>
       </div>
     </div>
