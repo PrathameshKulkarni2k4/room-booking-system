@@ -4,7 +4,6 @@ import { Owner } from "../models/owner.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { Notification } from "../models/notification.model.js";
 import jwt from "jsonwebtoken";
-import { isEmailVerified } from "./verification.controller.js";
 import {
   accessCookieOptions,
   clearCookieOptions,
@@ -39,10 +38,6 @@ const registerOwner = asyncHandler(async (req, res) => {
 
   if (password.length < 8) {
     throw new ApiError(400, "Password must be at least 8 characters long");
-  }
-
-  if (!isEmailVerified(email)) {
-    throw new ApiError(403, "Please verify your email address first");
   }
 
   const existedOwner = await Owner.findOne({

@@ -4,7 +4,6 @@ import { User } from "../models/user.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
 import { Notification } from "../models/notification.model.js";
-import { isEmailVerified } from "./verification.controller.js";
 import {
   accessCookieOptions,
   clearCookieOptions,
@@ -50,10 +49,6 @@ const registerUser = asyncHandler(async (req, res) => {
 
   if (password.length < 8) {
     throw new ApiError(400, "Password must be at least 8 characters long");
-  }
-
-  if (!isEmailVerified(email)) {
-    throw new ApiError(403, "Please verify your email address first");
   }
 
   const existedUser = await User.findOne({

@@ -70,7 +70,6 @@ app.set("io", io);
 import userRouter from "./routes/user.route.js";
 import roomRouter from "./routes/room.route.js";
 import ownerRouter from "./routes/owner.route.js";
-import verificationRouter from "./routes/verification.route.js";
 import bookingRouter from "./routes/booking.route.js";
 import paymentRouter from "./routes/payment.route.js";
 
@@ -78,7 +77,6 @@ import paymentRouter from "./routes/payment.route.js";
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/rooms", roomRouter);
 app.use("/api/v1/owner", ownerRouter);
-app.use("/api/v1/verify", verificationRouter);
 app.use("/api/v1/booking", bookingRouter);
 app.use("/api/v1/payments", paymentRouter);
 
