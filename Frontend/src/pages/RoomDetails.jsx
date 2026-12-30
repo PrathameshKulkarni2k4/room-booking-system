@@ -27,6 +27,7 @@ const RoomDetails = () => {
   const [hasBooked, setHasBooked] = useState(false);
   const [bookingStatus, setBookingStatus] = useState(null);
   const [showContact, setShowContact] = useState(false);
+  const [contact, setContact] = useState(null);
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [feedback, setFeedback] = useState({ comment: "", rating: 5 });
 
@@ -76,6 +77,24 @@ const RoomDetails = () => {
       <span>{label}</span>
     </div>
   );
+
+  const showContactNumber = async () => {
+    if (!usertoken) {
+      toast.error("Log in to see the owner's number.");
+      return;
+    }
+    try {
+      const res = await axios.get(`${BASE}/api/v1/rooms/${id}/contact`, {
+        headers: { Authorization: `Bearer ${usertoken}` },
+      });
+      setContact(res.data.data);
+      setShowContact(true);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Could not load the owner's number."
+      );
+    }
+  };
 
   const handleBooking = async () => {
     try {
@@ -200,12 +219,12 @@ const RoomDetails = () => {
               {showContact ? (
                 <p className="flex items-center gap-2 text-sm text-gray-600">
                   <FaPhoneAlt className="text-[#7472E0]" />
-                  <strong>Mobile No:</strong> {room.owner.phoneNo}
+                  <strong>Mobile No:</strong> {contact?.phoneNo}
                 </p>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setShowContact(true)}
+                  onClick={showContactNumber}
                   className="text-sm font-medium text-primary-600 hover:underline"
                 >
                   Show contact number

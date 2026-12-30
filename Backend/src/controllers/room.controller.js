@@ -1,5 +1,7 @@
 import { Room } from "../models/room.model.js";
 import { Owner } from "../models/owner.model.js";
+import { Booking } from "../models/booking.model.js";
+import { Notification } from "../models/notification.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -151,7 +153,7 @@ const getNearbyAvailableRooms = asyncHandler(async (req, res) => {
   }
 
   const rooms = await Room.find(query)
-    .populate("owner", "username fullName email phoneNo")
+    .populate("owner", "username fullName")
     .select("-__v");
 
   return res
@@ -178,7 +180,7 @@ const getAvailableRooms = asyncHandler(async (req, res) => {
   }
 
   const rooms = await Room.find(filter)
-    .populate("owner", "username fullName email phoneNo")
+    .populate("owner", "username fullName")
     .select("-__v");
 
   // An empty result is valid, not an error.
@@ -192,7 +194,7 @@ const getRoomProfile = asyncHandler(async (req, res) => {
   assertObjectId(roomId, "room id");
 
   const room = await Room.findById(roomId)
-    .populate("owner", "username fullName email phoneNo")
+    .populate("owner", "username fullName")
     .populate("feedback.user", "username");
 
   if (!room) {
@@ -283,6 +285,13 @@ const deleteRoom = asyncHandler(async (req, res) => {
 
   await Owner.findByIdAndUpdate(req.user._id, { $pull: { rooms: roomId } });
 
+  // The room is gone: cancel its open bookings and drop its notifications.
+  await Booking.updateMany(
+    { room: roomId, status: { $in: ["pending", "approved"] } },
+    { $set: { status: "cancelled" } }
+  );
+  await Notification.deleteMany({ room: roomId });
+
   await Promise.all(
     room.images.map((imageUrl) =>
       deleteFromCloudinary(imageUrl).catch(() => {})
@@ -298,6 +307,19 @@ const addRoomFeedback = asyncHandler(async (req, res) => {
   const { roomId } = req.params;
   assertObjectId(roomId, "room id");
   const { comment, rating } = req.body;
+
+  // Feedback is open only to a student whose booking the owner approved.
+  const approvedBooking = await Booking.exists({
+    room: roomId,
+    user: req.user._id,
+    status: "approved",
+  });
+  if (!approvedBooking) {
+    throw new ApiError(
+      403,
+      "You can review a room after your booking is approved"
+    );
+  }
 
   if (!comment || !comment.trim()) {
     throw new ApiError(400, "Comment is required");
@@ -336,11 +358,42 @@ const addRoomFeedback = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, room, "Feedback added successfully"));
 });
 
+// Owner contact details are not public: the room endpoints only carry the
+// owner's name. A signed-in user asks for the number here.
+const getRoomContact = asyncHandler(async (req, res) => {
+  const { roomId } = req.params;
+  assertObjectId(roomId, "room id");
+
+  const room = await Room.findById(roomId).populate(
+    "owner",
+    "username fullName phoneNo email"
+  );
+  if (!room) {
+    throw new ApiError(404, "Room not found");
+  }
+  if (!room.owner) {
+    throw new ApiError(404, "Owner info not available");
+  }
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        name: room.owner.fullName || room.owner.username,
+        phoneNo: room.owner.phoneNo,
+        email: room.owner.email,
+      },
+      "Owner contact fetched"
+    )
+  );
+});
+
 export {
   registerRoom,
   getNearbyAvailableRooms,
   getAvailableRooms,
   getRoomProfile,
+  getRoomContact,
   updateRoomDetails,
   deleteRoom,
   addRoomFeedback,
