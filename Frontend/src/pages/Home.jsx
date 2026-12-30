@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import HowItWorks from "../components/HowItWorks";
 import FAQ from "../components/FAQ";
 import ContactUs from "../components/ContactUs";
-import heroImage from "../assets/homeroom.avif";
+import heroImage from "../assets/homeroom.webp";
 
 const Home = () => {
   return (

@@ -4,7 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import signupImg from "../assets/home.png";
+import signupImg from "../assets/home.webp";
 import AuthShell from "../components/ui/AuthShell";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
